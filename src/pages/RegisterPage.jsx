@@ -13,10 +13,11 @@ export default function RegisterPage() {
       <header className="pub-top">
         <div className="pub-in">
           <Link to="/masuk" className="brand-m"><Logo size="sm" /><span><b>PRODEMY</b><small>Brother Academy</small></span></Link>
-          <div className="sp"><Link className="btn ghost sm" to="/masuk/ortu"><i className="bi bi-box-arrow-in-right" /> Sudah terdaftar? Masuk</Link></div>
+          <div className="sp"><Link className="btn ghost sm" to="/masuk/ortu"><i className="bi bi-box-arrow-in-right" /> <span><span className="lbl-long">Sudah terdaftar? </span>Masuk</span></Link></div>
         </div>
       </header>
       <main className="pub-main">
+        <Link to="/masuk" className="back-link"><i className="bi bi-arrow-left" /> Kembali</Link>
         <div className="pb-head">
           <h1>Daftar Brother Academy</h1>
           <p className="pb-mut">Isi data orang tua dan anak. Setelah itu Anda langsung masuk ke dashboard.</p>
