@@ -846,7 +846,7 @@ details.pay form{position:absolute;right:30px;background:var(--surface);border:1
 .au.ortu .au-hero{background:linear-gradient(160deg,#1e3a8a 0%,#2563eb 62%,#60a5fa 100%)}
 .au.admin .au-hero{background:linear-gradient(160deg,#040d26 0%,#0b1f4d 55%,#1e3a8a 100%)}
 .au-hero:before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(180deg,#000,transparent 80%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 80%);pointer-events:none}
-.au-hero>*{position:relative;z-index:1}
+.au-hero>*:not(.au-blob){position:relative;z-index:1}
 .au-brand{display:flex;align-items:center;gap:14px}
 .au-brand b{display:block;font-size:24px;font-weight:800;letter-spacing:.5px;line-height:1.1}.au-brand small{color:#c7d8ff}
 .au-brand .logo-tile{border:0;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}
@@ -886,7 +886,7 @@ details.pay form{position:absolute;right:30px;background:var(--surface);border:1
 
 /* --- halaman daftar: banner --- */
 .reg-hero{position:relative;overflow:hidden;padding:24px 28px 26px;border-radius:26px;color:#fff;background:linear-gradient(135deg,#071a45 0%,#1e3a8a 50%,#3b82f6 100%);box-shadow:0 24px 44px -24px rgba(30,64,175,.75)}
-.reg-hero>*{position:relative;z-index:1}
+.reg-hero>*:not(.au-blob){position:relative;z-index:1}
 .reg-hero h1{font-size:clamp(25px,4vw,34px);color:#fff;margin:16px 0 6px}
 .reg-hero p{color:#d6e3ff;max-width:56ch}
 .back-link.glass{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff;box-shadow:none}
@@ -941,3 +941,7 @@ details.pay form{position:absolute;right:30px;background:var(--surface);border:1
   .wl-new{top:16px;right:16px}
   .wl-card.reg .wl-ico{margin-bottom:4px}
 }
+
+/* lingkaran dekorasi selalu melayang (tidak ikut mengisi tinggi banner) */
+.au-hero>.au-blob,.reg-hero>.au-blob,.wl>.au-blob{position:absolute!important;z-index:0}
+.au-hero,.reg-hero,.dh,.pay-hero,.ph,.wl{isolation:isolate}
