@@ -3,7 +3,8 @@ import * as XLSX from 'xlsx';
 import { fetchAll, supabase } from '../lib/supabase';
 import { useData } from '../lib/hooks';
 import { useAuth } from '../lib/auth';
-import { Chip, ErrorBox, Loading, useTitle, useToast } from '../components/ui';
+import { Chip, ErrorBox, Loading, PasswordInput, useTitle, useToast } from '../components/ui';
+import { PW_HINT, pwError } from '../lib/security';
 import * as U from '../lib/utils';
 
 // ---------- kelola akun: fungsi SQL di database (migrasi 20260106), tanpa Edge Function ----------
@@ -18,23 +19,13 @@ const callAdmin = async (fn, args) => {
   if (error) throw new Error(adminMsg(error));
 };
 
-function PasswordInput({ value, onChange, placeholder, required, autoComplete = 'new-password', style }) {
-  const [show, setShow] = useState(false);
-  return (
-    <div className="pw" style={style}>
-      <input type={show ? 'text' : 'password'} value={value} onChange={onChange} placeholder={placeholder} required={required} minLength={6} autoComplete={autoComplete} />
-      <button type="button" className="pw-eye" onClick={() => setShow((s) => !s)} aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'}><i className={`bi bi-eye${show ? '-slash' : ''}`} /></button>
-    </div>
-  );
-}
-
 const EMPTY_ACC = { name: '', username: '', password: '', role: 'admin' };
 
-function Accounts() {
+function Accounts({ parents = false }) {
   const toast = useToast();
   const { session } = useAuth();
   const { data, loading, error, reload } = useData(async () => {
-    const { data: rows, error: e } = await supabase.from('profiles').select('*').order('username');
+    const { data: rows, error: e } = await supabase.from('profiles').select('*').in('role', parents ? ['orangtua'] : ['admin', 'bendahara']).order(parents ? 'name' : 'username');
     if (e) throw e;
     return rows || [];
   }, []);
@@ -53,12 +44,12 @@ function Accounts() {
     e.preventDefault();
     const username = f.username.trim().toLowerCase();
     if (!/^[a-z0-9_.-]{3,50}$/.test(username)) return toast.error('Username 3-50 karakter: huruf kecil, angka, titik, garis bawah, atau strip.');
-    if (f.password.length < 6) return toast.error('Password minimal 6 karakter.');
+    if (pwError(f.password)) return toast.error(pwError(f.password));
     if (await run('admin_create_user', { p_name: f.name.trim(), p_username: username, p_password: f.password, p_role: f.role }, `Akun ${username} berhasil dibuat.`)) setF(EMPTY_ACC);
   };
   const reset = async (a) => {
     const v = pw[a.id] || '';
-    if (v.length < 6) return toast.error('Password baru minimal 6 karakter.');
+    if (pwError(v)) return toast.error(pwError(v));
     if (!(await toast.confirm(`Reset password untuk ${a.username}?`, { title: 'Reset password', okText: 'Ya, reset' }))) return;
     if (await run('admin_reset_password', { p_id: a.id, p_password: v }, `Password ${a.username} berhasil direset.`)) setPw({ ...pw, [a.id]: '' });
   };
@@ -70,22 +61,22 @@ function Accounts() {
   return (
     <section className="set-sec">
       <div className="set-head">
-        <h2 className="disp">Kelola akun</h2>
-        <p>Admin punya akses penuh. Bendahara hanya bisa membuka menu pembayaran.</p>
+        <h2>{parents ? 'Akun orang tua' : 'Kelola akun'}</h2>
+        <p>{parents ? 'Orang tua membuat akun sendiri lewat halaman Buat akun. Di sini admin bisa mereset password yang lupa atau menghapus akun.' : 'Admin punya akses penuh. Bendahara hanya bisa membuka menu pembayaran.'}</p>
       </div>
       <div className="set-grid acc-grid">
         <div className="card">
-          <h3 className="disp">Akun pengguna</h3>
-          {loading ? <Loading /> : error ? <ErrorBox error={error} /> : (
+          <h3>{parents ? 'Daftar akun orang tua' : 'Akun pengguna'}</h3>
+          {loading ? <Loading /> : error ? <ErrorBox error={error} /> : !data.length ? <p className="set-mut">Belum ada akun orang tua.</p> : (
             <ul className="acc-list">
               {data.map((a) => (
                 <li className="acc" key={a.id}>
                   <span className="acc-av">{(a.name || a.username).charAt(0).toUpperCase()}</span>
                   <div className="acc-id">
                     <b>{a.name}</b>
-                    <small>@{a.username}</small>
+                    <small>{parents ? (/^62\d{8,13}$/.test(a.username) ? '0' + a.username.slice(2) : a.username) : `@${a.username}`}</small>
                   </div>
-                  <Chip tone={a.role === 'admin' ? '' : 'amb'}>{a.role === 'admin' ? 'Admin' : 'Bendahara'}</Chip>
+                  <Chip tone={a.role === 'admin' ? '' : 'amb'}>{a.role === 'admin' ? 'Admin' : a.role === 'bendahara' ? 'Bendahara' : 'Orang tua'}</Chip>
                   <div className="acc-acts">
                     <PasswordInput placeholder="Password baru" autoComplete="off" value={pw[a.id] || ''} onChange={(e) => setPw({ ...pw, [a.id]: e.target.value })} />
                     <button type="button" className="btn ghost sm" disabled={busy} onClick={() => reset(a)}>Reset</button>
@@ -97,17 +88,17 @@ function Accounts() {
           )}
         </div>
 
-        <form className="card" onSubmit={create}>
-          <h3 className="disp">Tambah akun</h3>
+        {!parents && <form className="card" onSubmit={create}>
+          <h3>Tambah akun</h3>
           <div className="stack">
             <div><label>Nama</label><input required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoComplete="off" /></div>
             <div><label>Username</label><input required value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} autoCapitalize="none" autoCorrect="off" autoComplete="off" placeholder="contoh: bendahara1" /></div>
-            <div><label>Password (min. 6 karakter)</label><PasswordInput required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
+            <div><label>Password (min. 8 karakter, huruf + angka)</label><PasswordInput required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></div>
             <div><label>Peran</label>
               <select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><option value="admin">Admin (akses penuh)</option><option value="bendahara">Bendahara (hanya pembayaran)</option></select></div>
           </div>
           <button className="btn set-submit" disabled={busy}>{busy ? 'Membuat akun...' : 'Buat akun'}</button>
-        </form>
+        </form>}
       </div>
     </section>
   );
@@ -174,7 +165,7 @@ function Backup() {
       <div className="bk-head">
         <span className="bk-ico"><i className="bi bi-database-down" /></span>
         <div>
-          <h3 className="disp">Backup data</h3>
+          <h3>Backup data</h3>
           <p className="bk-last">{last ? <>Terakhir diunduh <b>{fmtWhen(last)}</b></> : 'Belum pernah diunduh dari perangkat ini.'}</p>
         </div>
       </div>
@@ -201,7 +192,7 @@ export default function Settings() {
 
   const changePassword = async (e) => {
     e.preventDefault();
-    if (p.next.length < 6) return toast.error('Password baru minimal 6 karakter.');
+    if (pwError(p.next)) return toast.error(pwError(p.next));
     if (p.next !== p.again) return toast.error('Konfirmasi password tidak sama.');
     setBusy(true);
     if (!(await verifyPassword(p.current))) { setBusy(false); return toast.error('Password saat ini salah.'); }
@@ -214,22 +205,23 @@ export default function Settings() {
   return (
     <div className="set">
       <section className="set-sec">
-        <div className="set-head"><h2 className="disp">Akun saya</h2><p>Ganti password yang kamu pakai untuk masuk.</p></div>
+        <div className="set-head"><h2>Akun saya</h2><p>Ganti password yang kamu pakai untuk masuk.</p></div>
         <div className="set-grid">
           <form className="card" onSubmit={changePassword}>
-            <h3 className="disp">Ganti password</h3>
+            <h3>Ganti password</h3>
             <div className="stack">
               <div><label>Password saat ini</label><PasswordInput autoComplete="current-password" required value={p.current} onChange={(e) => setP({ ...p, current: e.target.value })} /></div>
-              <div><label>Password baru (min. 6 karakter)</label><PasswordInput required value={p.next} onChange={(e) => setP({ ...p, next: e.target.value })} /></div>
+              <div><label>Password baru</label><PasswordInput required value={p.next} onChange={(e) => setP({ ...p, next: e.target.value })} /></div>
               <div><label>Ulangi password baru</label><PasswordInput required value={p.again} onChange={(e) => setP({ ...p, again: e.target.value })} /></div>
             </div>
+            <p className="set-mut" style={{ marginTop: 10, fontSize: 13 }}>{PW_HINT}</p>
             <button className="btn set-submit" disabled={busy}>{busy ? 'Menyimpan...' : 'Simpan password'}</button>
           </form>
         </div>
       </section>
       {isAdmin && (
         <section className="set-sec">
-          <div className="set-head"><h2 className="disp">Data &amp; backup</h2><p>Simpan salinan data aplikasi di luar Supabase.</p></div>
+          <div className="set-head"><h2>Data &amp; backup</h2><p>Simpan salinan data aplikasi di luar Supabase.</p></div>
           <div className="set-grid"><Backup /></div>
         </section>
       )}

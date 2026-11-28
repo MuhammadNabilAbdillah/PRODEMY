@@ -55,7 +55,7 @@ function Face({ child, size = '' }) {
 const Empty = ({ icon = 'bi-inbox', children }) => <div className="pb-empty"><i className={`bi ${icon}`} /><p>{children}</p></div>;
 
 /** Jendela ubah profil: orang tua boleh mengganti foto anak dan data dasar */
-function EditProfile({ child, loginName, onClose, onSaved }) {
+function EditProfile({ child, onClose, onSaved }) {
   const toast = useToast();
   const [f, setF] = useState({ parentName: child.parent_name || '', birthDate: child.birth_date || '', phone: '', job: '' });
   const [photo, setPhoto] = useState(null);
@@ -81,7 +81,7 @@ function EditProfile({ child, loginName, onClose, onSaved }) {
     if (Object.keys(er).length) return;
     setBusy(true);
     try {
-      await P.updateProfile({ name: loginName, id: child.id, parentName: f.parentName, birthDate: f.birthDate, phone: f.phone, job: f.job, photo, childName: child.name, childBirth: child.birth_date });
+      await P.updateProfile({ id: child.id, parentName: f.parentName, birthDate: f.birthDate, phone: f.phone, job: f.job, photo });
       await onSaved();
       toast('Profil berhasil diperbarui.');
       onClose();
@@ -92,7 +92,7 @@ function EditProfile({ child, loginName, onClose, onSaved }) {
     <div className="sheet-back" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
       <form className="sheet" role="dialog" aria-modal="true" aria-labelledby="ep-t" onSubmit={save} noValidate>
         <div className="sheet-head">
-          <div><h2 className="disp" id="ep-t">Ubah profil</h2><p className="pb-mut">{child.name} · KU {child.category}</p></div>
+          <div><h2 id="ep-t">Ubah profil</h2><p className="pb-mut">{child.name} · KU {child.category}</p></div>
           <button type="button" className="sheet-x" onClick={onClose} disabled={busy} aria-label="Tutup"><i className="bi bi-x-lg" /></button>
         </div>
         <div className="sheet-body">
@@ -118,7 +118,7 @@ const WEEK = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 export default function PortalDashboard() {
   useTitle('Dashboard Anak');
-  const { children, child, setChildId, name, reload } = usePortal();
+  const { children, child, setChildId, reload } = usePortal();
   const [editing, setEditing] = useState(false);
   const t = U.todayStr();
 
@@ -173,20 +173,17 @@ export default function PortalDashboard() {
 
   return (
     <div className="pd">
-      {/* ===== hero ===== */}
-      <section className="ph">
-        <svg className="ph-court" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <circle cx="330" cy="100" r="70" /><circle cx="330" cy="100" r="22" /><line x1="330" y1="0" x2="330" y2="200" /><rect x="-30" y="55" width="110" height="90" />
-        </svg>
+      {/* ===== ringkasan anak ===== */}
+      <section className="card ph">
         <div className="ph-top">
-          <span className="ph-hi"><i className="bi bi-hand-thumbs-up" /> Halo, orang tua {first}</span>
+          <span className="ph-hi">Halo, orang tua {first}</span>
           <span className="ph-date">{U.fmtDayLong(t)}</span>
         </div>
         <div className="ph-body">
           <div className="ph-who">
             <Face child={child} size="xl" />
             <div className="ph-id">
-              <h1 className="disp ph-name">{child.name}</h1>
+              <h1 className="ph-name">{child.name}</h1>
               <div className="ph-chips">
                 <span className="ph-chip">KU {child.category}</span>
                 <span className="ph-chip">Paket {P.PLANS[child.plan]?.label}</span>
@@ -195,24 +192,22 @@ export default function PortalDashboard() {
             </div>
           </div>
           <div className="ph-next">
+            <small>Latihan berikutnya</small>
             {next ? (
-              <>
-                <small>Latihan berikutnya</small>
-                <div className="ph-next-row">
-                  <div className="ph-cal"><b className="disp">{Number(next.date.slice(8, 10))}</b><span>{U.shortMonth(next.date)}</span></div>
-                  <div><b>{U.DAYS[U.weekday(next.date)]}</b><span>{P.TRAIN_TIME} WITA</span><em>{P.whenLabel(next.inDays)}</em></div>
-                </div>
-              </>
-            ) : <><small>Latihan berikutnya</small><div className="ph-next-row"><div><b>{child.status === 'berhenti' ? 'Tidak aktif' : 'Belum terjadwal'}</b></div></div></>}
+              <div className="ph-next-row">
+                <div className="ph-cal"><b>{Number(next.date.slice(8, 10))}</b><span>{U.shortMonth(next.date)}</span></div>
+                <div><b>{U.DAYS[U.weekday(next.date)]}</b><span>{P.TRAIN_TIME} WITA</span><em>{P.whenLabel(next.inDays)}</em></div>
+              </div>
+            ) : <div className="ph-next-row"><div><b>{child.status === 'berhenti' ? 'Tidak aktif' : 'Belum terjadwal'}</b></div></div>}
           </div>
         </div>
         {bday !== null && bday <= 14 && (
-          <div className="ph-bday"><i className="bi bi-cake2" /> {bday === 0 ? <b>Selamat ulang tahun ke-{age}, {first}!</b> : <span><b>{bday} hari lagi</b> {first} berulang tahun ke-{age + 1}.</span>}</div>
+          <div className="alert blue ph-bday"><i className="bi bi-cake2" /> {bday === 0 ? <b>Selamat ulang tahun ke-{age}, {first}!</b> : <span><b>{bday} hari lagi</b> {first} berulang tahun ke-{age + 1}.</span>}</div>
         )}
         <div className="ph-acts">
-          <button type="button" className="btn glass" onClick={() => setEditing(true)}><i className="bi bi-pencil-square" /> Ubah profil &amp; foto</button>
+          <button type="button" className="btn ghost" onClick={() => setEditing(true)}><i className="bi bi-pencil-square" /> Ubah profil &amp; foto</button>
           {child.status === 'member' && <Link className="btn" to="/anak/pembayaran"><i className="bi bi-cash-coin" /> Bayar iuran</Link>}
-          <a className="btn glass" href={P.WA_GROUP} target="_blank" rel="noreferrer"><i className="bi bi-whatsapp" /> Grup WhatsApp</a>
+          <a className="btn ghost" href={P.WA_GROUP} target="_blank" rel="noreferrer"><i className="bi bi-whatsapp" /> Grup WhatsApp</a>
         </div>
       </section>
 
@@ -249,10 +244,10 @@ export default function PortalDashboard() {
 
       {/* ===== angka kehadiran ===== */}
       <div className="pb-kpis">
-        <div className="kp kp-g"><span className="kp-ico"><i className="bi bi-check2-circle" /></span><b className="disp">{hadir}</b><small>Hadir</small></div>
-        <div className="kp kp-a"><span className="kp-ico"><i className="bi bi-x-circle" /></span><b className="disp">{absent}</b><small>Tidak hadir</small></div>
-        <div className="kp"><span className="kp-ico"><i className="bi bi-calendar3" /></span><b className="disp">{att.length}</b><small>Latihan tercatat</small></div>
-        <div className="kp"><span className="kp-ico"><i className="bi bi-graph-up-arrow" /></span><b className="disp">{rate}%</b><small>Tingkat kehadiran</small></div>
+        <div className="kp kp-g"><span className="kp-ico"><i className="bi bi-check2-circle" /></span><b>{hadir}</b><small>Hadir</small></div>
+        <div className="kp kp-a"><span className="kp-ico"><i className="bi bi-x-circle" /></span><b>{absent}</b><small>Tidak hadir</small></div>
+        <div className="kp"><span className="kp-ico"><i className="bi bi-calendar3" /></span><b>{att.length}</b><small>Latihan tercatat</small></div>
+        <div className="kp"><span className="kp-ico"><i className="bi bi-graph-up-arrow" /></span><b>{rate}%</b><small>Tingkat kehadiran</small></div>
       </div>
 
       <div className="pb-two">
@@ -330,7 +325,7 @@ export default function PortalDashboard() {
         ) : <Empty icon="bi-journal-text">Belum ada riwayat kehadiran.</Empty>}
       </section>
 
-      {editing && <EditProfile key={child.id} child={child} loginName={name} onClose={() => setEditing(false)} onSaved={reload} />}
+      {editing && <EditProfile key={child.id} child={child} onClose={() => setEditing(false)} onSaved={reload} />}
     </div>
   );
 }

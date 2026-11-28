@@ -1,53 +1,61 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { useAuth } from '../lib/auth';
+import { homeFor, useAuth } from '../lib/auth';
 import { configured } from '../lib/supabase';
-import { toggleTheme } from '../components/Layout';
-import { useToast } from '../components/ui';
+import { fmtWait, lockLeft } from '../lib/security';
+import { Logo, PasswordInput, useToast } from '../components/ui';
 
+/** Masuk khusus admin dan bendahara (username + password) */
 export default function Login() {
-  const { signIn, session, profile, loading, isAdmin } = useAuth();
+  const { signIn, session, profile, loading, role, notice, clearNotice } = useAuth();
   const toast = useToast();
   const [u, setU] = useState('');
   const [p, setP] = useState('');
+  const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [wait, setWait] = useState(lockLeft());
 
-  if (!loading && session && profile) return <Navigate to={isAdmin ? '/dashboard' : '/payments'} replace />;
+  useEffect(() => { document.title = 'Masuk Admin · PRODEMY'; }, []);
+  useEffect(() => {
+    if (wait <= 0) return undefined;
+    const t = setInterval(() => setWait(lockLeft()), 1000);
+    return () => clearInterval(t);
+  }, [wait > 0]); // eslint-disable-line
+
+  if (!loading && session && profile) return <Navigate to={homeFor(role)} replace />;
 
   const submit = async (e) => {
-    e.preventDefault(); setBusy(true);
-    try { await signIn(u, p); toast('Login berhasil. Selamat datang kembali.'); }
-    catch (x) { toast.error(x.message); }
-    finally { setBusy(false); }
+    e.preventDefault(); clearNotice(); setBusy(true);
+    try { await signIn(u, p, remember, 'admin'); }
+    catch (x) { toast.error(x.message); setP(''); }
+    finally { setBusy(false); setWait(lockLeft()); }
   };
 
   return (
-    <div className="login">
-      <button type="button" className="theme" onClick={toggleTheme} aria-label="Ganti mode terang atau gelap">
-        <i className="bi bi-moon-stars moon" /><i className="bi bi-sun sun" />
-      </button>
-      <div className="lbox">
-        <div className="lside">
-          <span className="logo-tile"><img src="/images/logo.png" alt="Brother Academy" /></span>
-          <div>
-            <h1>PRODEMY</h1>
-            <p>Portofolio dan absensi Brother Academy</p>
-          </div>
+    <div className="auth admin">
+      <div className="auth-card">
+        <Link to="/masuk" className="auth-back"><i className="bi bi-arrow-left" /> Pilih jenis masuk</Link>
+        <div className="auth-brand">
+          <Logo size="lg" />
+          <div><b>PRODEMY</b><small>Brother Academy</small></div>
         </div>
-        <form className="lform" onSubmit={submit}>
-          <h2>Masuk</h2>
-          <p className="s">Khusus admin dan bendahara. Gunakan akun yang sudah dibuat.</p>
+        <form onSubmit={submit}>
+          <span className="auth-badge"><i className="bi bi-shield-lock-fill" /></span>
+          <h1>Masuk sebagai Admin</h1>
+          <p className="s">Khusus admin dan bendahara Brother Academy.</p>
           {!configured && <div className="alert red">File .env belum diisi (VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY).</div>}
-          <div style={{ marginBottom: 14 }}>
+          {notice && <div className="alert amb"><i className="bi bi-clock-history" /> {notice}</div>}
+          <div className="auth-f">
             <label htmlFor="lu">Username</label>
-            <div className="ic"><i className="bi bi-person" /><input id="lu" value={u} onChange={(e) => setU(e.target.value)} autoFocus autoCapitalize="none" autoComplete="username" /></div>
+            <div className="ic"><i className="bi bi-person" /><input id="lu" value={u} onChange={(e) => setU(e.target.value)} autoFocus autoCapitalize="none" autoCorrect="off" autoComplete="username" placeholder="Contoh: admin" /></div>
           </div>
-          <div style={{ marginBottom: 8 }}>
+          <div className="auth-f">
             <label htmlFor="lp">Password</label>
-            <div className="ic"><i className="bi bi-lock" /><input id="lp" type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" /></div>
+            <PasswordInput id="lp" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" />
           </div>
-          <button className="btn" disabled={busy || !u || !p}>{busy ? 'Masuk...' : 'Masuk'}</button>
-          <p style={{ textAlign: 'center', marginTop: 16 }}><Link to="/" style={{ color: 'var(--mut)', fontWeight: 600 }}><i className="bi bi-arrow-left" /> Kembali ke beranda</Link></p>
+          <label className="auth-check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Ingat saya di perangkat ini <small>(jangan dicentang di komputer umum)</small></label>
+          <button className="btn auth-go" disabled={busy || !u || !p || wait > 0}>{wait > 0 ? `Coba lagi dalam ${fmtWait(wait)}` : busy ? 'Masuk...' : 'Masuk'}</button>
+          <p className="auth-alt sm"><Link to="/masuk/ortu">Anda orang tua murid? Masuk di sini</Link></p>
         </form>
       </div>
     </div>

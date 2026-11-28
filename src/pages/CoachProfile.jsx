@@ -21,6 +21,7 @@ export default function CoachProfile() {
   const sum = { hadir: 0, izin: 0, sakit: 0, alpa: 0 };
   att.forEach((a) => { sum[a.status]++; });
   const rate = U.pct(sum.hadir, att.length);
+  const bd = U.nextBirthday(c.birth_date);
   const thisMonth = att.filter((a) => a.date.startsWith(U.todayStr().slice(0, 7)));
 
   const del = async () => {
@@ -34,16 +35,17 @@ export default function CoachProfile() {
     <div className="prof">
       <div className="card prof-side">
         <Avatar photo={c.photo} name={c.name} className="big" />
-        <h2 className="disp prof-name">{c.name}</h2>
+        <h2 className="prof-name">{c.name}</h2>
         <div className="prof-chips"><Chip>{c.role}</Chip></div>
         <dl className="kv">
           <dt>Tanggal lahir</dt><dd>{U.fmtLong(c.birth_date)} ({U.age(c.birth_date)} th)</dd>
+          <dt>Ulang tahun berikutnya</dt><dd>{U.fmtLong(bd.next, { day: '2-digit', month: 'long' })} · {bd.daysLeft === 0 ? 'hari ini' : `${bd.daysLeft} hari lagi`} (menjadi {bd.turning} th)</dd>
           <dt>Nomor HP</dt><dd>{c.phone}</dd>
           <dt>Posisi</dt><dd>{c.role}</dd>
           <dt>Terdata sejak</dt><dd>{U.fmtLong(c.created_at.slice(0, 10))}</dd>
         </dl>
         <div className="prof-acts">
-          <WaBtn href={U.waLink(c.phone, `Halo ${c.name}, salam dari Brother Academy.`)}>Hubungi</WaBtn>
+          <WaBtn href={U.waLink(c.phone, bd.daysLeft === 0 ? U.waCoachBirthday(c) : `Halo ${c.name}, salam dari Brother Academy.`)}>{bd.daysLeft === 0 ? 'Ucapkan selamat' : 'Hubungi'}</WaBtn>
           <Link className="btn ghost sm" to={`/coaches/${c.id}/edit`}><i className="bi bi-pencil" /> Edit</Link>
           <button className="btn red sm" onClick={del}><i className="bi bi-trash" /> Hapus</button>
         </div>
@@ -52,7 +54,7 @@ export default function CoachProfile() {
 
       <div className="prof-main">
         <div className="card">
-          <h3 className="disp">Riwayat absensi</h3>
+          <h3>Riwayat absensi</h3>
           <div className="mini">
             <div><b style={{ color: 'var(--gd)' }}>{sum.hadir}</b><span>Hadir</span></div>
             <div><b style={{ color: 'var(--blue)' }}>{sum.izin}</b><span>Izin</span></div>

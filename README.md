@@ -35,8 +35,8 @@ Push ke GitHub lalu impor ke **Vercel** atau **Netlify**. Isi environment variab
 
 ## 5. Portal orang tua (tanpa login)
 Halaman depan `/` punya dua pilihan, dan link **Login sebagai admin** di bawahnya:
-- **Daftar Academy** (`/daftar`): isi data orang tua, pilih paket Reguler/Member, tambah 1 anak atau lebih. Harga dihitung otomatis, promo sekeluarga berlaku mulai 3 anak. Data langsung masuk ke tabel `students` (status `trial`, penanda `source = online`), jadi langsung muncul di **Data Trial** dan **Data Academy** milik admin.
-- **Sudah Mendaftar** (`/masuk`): tulis nama lengkap anak, lalu masuk ke dashboard (`/anak`): grafik hadir/tidak hadir, pengingat jadwal 16.00 - 17.30 WITA sesuai kategori, link grup WhatsApp, dan menu **Pembayaran Member** (`/anak/pembayaran`).
+- **Daftar Academy** (`/daftar`): isi data orang tua, pilih paket Reguler/Member, tambah 1 anak atau lebih. Harga dihitung otomatis, tanpa promo. Data langsung masuk ke tabel `students` (status `trial`, penanda `source = online`), jadi langsung muncul di **Data Trial** dan **Data Academy** milik admin.
+- **Sudah Mendaftar** (`/masuk`): tulis nama lengkap anak, lalu masuk ke dashboard (`/anak`): grafik hadir/tidak hadir, pengingat jadwal 16.10 - 17.40 WITA sesuai kategori, link grup WhatsApp, dan menu **Pembayaran Member** (`/anak/pembayaran`).
 
 ### Profil murid di dashboard orang tua
 Jalankan migrasi `supabase/migrations/20260105000000_portal_profile.sql` (menambah tanggal lahir dan nama orang tua). Tanpa migrasi ini kartu profil tetap tampil, hanya tanpa dua baris tersebut. Nomor HP dan pekerjaan orang tua sengaja tidak ditampilkan di portal karena halaman ini tidak memakai login.
@@ -61,3 +61,16 @@ Batas ukuran foto 5 MB (aplikasi menolak file lebih besar dan mengecilkan foto s
 ## Masuk portal orang tua: nama lengkap + tanggal lahir
 Halaman "Sudah Mendaftar" meminta **nama lengkap dan tanggal lahir anak**. Keduanya harus cocok dengan data pendaftaran, sehingga anak yang namanya sama tidak membuka data orang lain.
 Jalankan `supabase/migrations/20260107000000_portal_verify_birth.sql` di SQL Editor (sekali saja, setelah migrasi 20260106). File ini juga menghapus fungsi lama yang hanya memakai nama.
+
+
+## Login wajib & keamanan (migrasi 20260109)
+
+Jalankan `supabase/migrations/20260109000000_portal_name_birth_login.sql` di SQL Editor (sekali saja, setelah 20260107). Aman walau migrasi "secure_login" versi sebelumnya sempat dijalankan.
+
+- Halaman awal `/masuk` meminta memilih **Masuk sebagai Orang tua** (`/masuk/ortu`) atau **Masuk sebagai Admin** (`/masuk/admin`). Semua halaman lain wajib login; link yang bocor hanya membuka halaman masuk.
+- **Orang tua**: tulis nama lengkap anak + tanggal lahir anak. Tidak ada akun/password. Server memberi token sesi acak (12 jam, atau 30 hari bila "Ingat saya"); keluar otomatis setelah 30 menit tidak aktif. Anak baru mendaftar di `/daftar` lalu langsung masuk.
+- **Admin / bendahara**: username + password (min. 8 karakter, huruf + angka), salah 5x harus menunggu, keluar otomatis 30 menit tidak aktif.
+- Pembatas percobaan di database: 5x salah per nama anak per 15 menit, plus batas total untuk seluruh sistem. Fungsi lama yang hanya butuh nama + tanggal lahir di tiap panggilan sudah dihapus.
+- Header keamanan ada di `vercel.json`.
+
+Disarankan di Supabase > Authentication: matikan **Allow new users to sign up** (akun admin dibuat lewat Pengaturan).

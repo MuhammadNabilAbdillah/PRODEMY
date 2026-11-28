@@ -1,58 +1,58 @@
-import { useState } from 'react';
-import { NavLink, Navigate, Outlet, useNavigate, useOutletContext } from 'react-router-dom';
-import PublicShell from '../../components/PublicShell';
-import { useData } from '../../lib/hooks';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate, useOutletContext } from 'react-router-dom';
+import { useData, useIdle } from '../../lib/hooks';
+import { Logo } from '../../components/ui';
 import * as P from '../../lib/portal';
 
-/** Dipakai halaman anak untuk mengambil data: { children, child, setChildId, name, familyKids } */
+/** Dipakai halaman anak untuk mengambil data: { children, child, setChildId, reload } */
 export const usePortal = () => useOutletContext();
 
-/** Pembungkus halaman orang tua: butuh nama anak yang sudah tersimpan, memuat data, lalu menampilkan menu */
+/** Kerangka halaman orang tua (wajib login): bilah atas putih + menu + isi halaman */
 export default function PortalLayout() {
   const nav = useNavigate();
-  const name = P.getSavedName();
-  const birth = P.getSavedBirth();
   const [childId, setChildId] = useState(null);
-  const { data, loading, error, reload, refresh } = useData(() => {
-    const n = P.getSavedName(), b = P.getSavedBirth(); // dibaca saat dipanggil, supaya tanggal lahir yang baru diubah ikut terbaca
-    return n && b ? P.loadPortal(n, b) : Promise.resolve(null);
-  }, [name, birth]);
+  const { data, loading, error, reload, refresh } = useData(() => P.loadPortal(), []);
+  const out = async () => { await P.logoutPortal(); nav('/masuk', { replace: true }); };
+  // sesi habis di server, atau tidak ada aktivitas 30 menit -> keluar otomatis
+  useEffect(() => { if (error && P.isExpired(error)) { P.logoutPortal(); nav('/masuk/ortu', { replace: true }); } }, [error]); // eslint-disable-line
+  useIdle(() => { P.logoutPortal(); nav('/masuk/ortu', { replace: true }); }, 30);
 
-  const logout = () => { P.clearName(); nav('/', { replace: true }); };
-
-  if (!name || !birth) return <Navigate to="/masuk" replace />;
-
-  const exit = <button type="button" className="btn glass sm" onClick={logout} title="Keluar" aria-label="Keluar"><i className="bi bi-box-arrow-left" /> Keluar</button>;
-
-  if (loading) return <PublicShell back={null} right={exit}><div className="empty">Memuat data...</div></PublicShell>;
-  if (error) return (
-    <PublicShell back={null} right={exit}>
-      <div className="alert red">Gagal memuat data: {P.cleanErr(error)}</div>
-      <button className="btn" onClick={reload}>Coba lagi</button>
-    </PublicShell>
-  );
-  const children = data?.children || [];
-  if (!children.length) return (
-    <PublicShell back={null}>
-      <div className="card pb-enter">
-        <h1 className="disp">Data tidak ditemukan</h1>
-        <p className="pb-mut">Nama dan tanggal lahir yang tersimpan tidak cocok dengan data academy. Masuk ulang dengan nama lengkap dan tanggal lahir anak.</p>
-        <button className="btn" onClick={logout}>Kembali</button>
+  const bar = (menu) => (
+    <header className="pub-top">
+      <div className="pub-in">
+        <Link to="/anak" className="brand-m"><Logo size="sm" /><span><b>PRODEMY</b><small>Brother Academy</small></span></Link>
+        {menu}
+        <div className="sp">
+          <button type="button" className="btn ghost sm" onClick={out} aria-label="Keluar"><i className="bi bi-box-arrow-left" /> <span className="lbl">Keluar</span></button>
+        </div>
       </div>
-    </PublicShell>
+    </header>
   );
 
+  if (loading || (error && P.isExpired(error))) return <div className="pub">{bar(null)}<div className="pub-main"><div className="empty">Memuat data...</div></div></div>;
+  if (error && !P.isExpired(error)) return (
+    <div className="pub">{bar(null)}
+      <div className="pub-main">
+        <div className="alert red">Gagal memuat data: {P.cleanErr(error)}</div>
+        <button className="btn" onClick={reload}>Coba lagi</button>
+      </div>
+    </div>
+  );
+
+  const children = data?.children || [];
   const child = children.find((c) => c.id === childId) || children[0];
-  const nav2 = (
+  const link = (to, icon, text, end) => <NavLink to={to} end={end} className={({ isActive }) => (isActive ? 'on' : '')}><i className={`bi bi-${icon}`} /> {text}</NavLink>;
+  const menu = (
     <nav className="pub-nav">
-      <NavLink to="/anak" end className={({ isActive }) => (isActive ? 'on' : '')}><i className="bi bi-grid-1x2" /> Dashboard</NavLink>
-      <NavLink to="/anak/pembayaran" className={({ isActive }) => (isActive ? 'on' : '')}><i className="bi bi-cash-coin" /> Pembayaran Member</NavLink>
+      {link('/anak', 'grid-1x2', 'Dashboard', true)}
+      {link('/anak/pembayaran', 'cash-coin', 'Pembayaran')}
     </nav>
   );
 
   return (
-    <PublicShell back={null} right={exit} nav={nav2}>
-      <Outlet context={{ children, child, setChildId, name, reload: refresh }} />
-    </PublicShell>
+    <div className="pub">
+      {bar(menu)}
+      <main className="pub-main"><Outlet context={{ children, child, setChildId, reload: refresh }} /></main>
+    </div>
   );
 }

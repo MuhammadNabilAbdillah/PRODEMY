@@ -87,7 +87,7 @@ export default function Attendance({ mode }) {
       {!date ? <div className="card"><Empty>Tidak ada jadwal latihan pada bulan ini.</Empty></div>
         : loading ? <Loading /> : error ? <ErrorBox error={error} /> : (
           <div className="card">
-            <h3 className="disp" style={{ fontSize: 24 }}>{U.fmtDayLong(date)}{coach ? '' : ` · KU ${category}`}</h3>
+            <h3>{U.fmtDayLong(date)}{coach ? '' : ` · KU ${category}`}</h3>
             {data.people.map((p) => (
               <div className="bd" style={{ flexWrap: 'wrap' }} key={p.id}>
                 <div className="who" style={{ minWidth: 200, flex: 1 }}>

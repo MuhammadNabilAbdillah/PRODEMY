@@ -22,7 +22,7 @@ function BankCard() {
   );
 }
 
-function ProofForm({ kids, name, q, period, reload }) {
+function ProofForm({ kids, q, period, reload }) {
   const toast = useToast();
   const members = kids.filter((c) => c.status === 'member');
   const [ids, setIds] = useState(() => members.filter((c) => !c.payments.some((p) => p.period === period)).map((c) => c.id));
@@ -42,7 +42,7 @@ function ProofForm({ kids, name, q, period, reload }) {
     if (!file) return toast.error('Pilih file bukti pembayaran (foto atau PDF).');
     setBusy(true);
     try {
-      await P.submitPayment({ name, studentIds: ids, period: per, amount: total, file, note });
+      await P.submitPayment({ studentIds: ids, period: per, amount: total, file, note });
       toast('Bukti pembayaran terkirim. Admin akan memverifikasi, lalu status berubah menjadi Lunas.');
       setFile(null); setNote(''); reload();
     } catch (x) { toast.error(P.cleanErr(x)); } finally { setBusy(false); }
@@ -72,14 +72,13 @@ function ProofForm({ kids, name, q, period, reload }) {
 
 export default function PortalPayments() {
   useTitle('Pembayaran Member');
-  const { children, child, name, reload } = usePortal();
+  const { children, child, reload } = usePortal();
   const t = U.todayStr(), period = U.monthStart(t);
 
   const active = children.filter((c) => c.status !== 'berhenti');
   const n = Math.max(1, active.length);
   const plan = child.plan;
   const q = P.quote(plan, n);
-  const next = n < P.PROMO_MIN ? P.quote(plan, P.PROMO_MIN) : null;
 
   const history = children.flatMap((c) => c.payments.map((p) => ({ ...p, name: c.name })))
     .sort((a, b) => (a.period < b.period ? 1 : a.period > b.period ? -1 : a.name.localeCompare(b.name)));
@@ -103,7 +102,7 @@ export default function PortalPayments() {
   return (
     <>
       <div className="pb-head">
-        <h1 className="disp">Pembayaran Member</h1>
+        <h1>Pembayaran Member</h1>
         <p className="pb-mut">Tagihan dan riwayat pembayaran keluarga {child.name.split(' ')[0]}.</p>
       </div>
 
@@ -112,18 +111,14 @@ export default function PortalPayments() {
           <h3><i className="bi bi-receipt" /> Paket {q.label}</h3>
           <div className="pb-sumline"><span>Anak aktif</span><b>{n}</b></div>
           <div className="pb-sumline"><span>Harga per anak</span><b>{U.rupiah(q.per)} <small>/{q.period}</small></b></div>
-          {q.promo && <div className="pb-sumline old"><span>Harga normal</span><s>{U.rupiah(q.normal)}</s></div>}
           <div className="pb-total"><span>Total / {q.period}</span><b>{U.rupiah(q.total)}</b></div>
-          {q.promo
-            ? <div className="alert amb" style={{ marginTop: 14, marginBottom: 0 }}><i className="bi bi-stars" /> Harga promo sekeluarga. Hemat {U.rupiah(q.save)}.</div>
-            : next && <div className="pb-hint"><i className="bi bi-lightbulb" /> Dengan {P.PROMO_MIN} anak, harga promo {U.rupiah(next.total)} / {next.period}.</div>}
         </section>
 
         <section className="card">
           <h3><i className="bi bi-wallet2" /> Cara pembayaran</h3>
           <p className="pb-mut" style={{ marginBottom: 14 }}>{P.PAY_NOTE}</p>
           <BankCard />
-          <ProofForm kids={children} name={name} q={q} period={period} reload={reload} />
+          <ProofForm kids={children} q={q} period={period} reload={reload} />
           <a className="btn wa" style={{ marginTop: 14 }} href={wa} target="_blank" rel="noreferrer"><i className="bi bi-whatsapp" /> {P.CONTACT_PHONE ? 'Konfirmasi ke admin' : 'Tanya di grup WhatsApp'}</a>
         </section>
       </div>

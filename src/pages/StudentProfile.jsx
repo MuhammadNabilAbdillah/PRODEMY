@@ -28,7 +28,7 @@ export default function StudentProfile() {
     <div className="prof">
       <div className="card" style={{ textAlign: 'center' }}>
         <Avatar photo={s.photo} name={s.name} className="big" />
-        <h2 className="disp" style={{ fontSize: 30 }}>{s.name}</h2>
+        <h2 className="prof-name">{s.name}</h2>
         <div style={{ margin: '8px 0 14px' }}><Chip>KU {s.category}</Chip> <Chip tone={U.STATUS_CHIP[s.status]}>{s.status[0].toUpperCase() + s.status.slice(1)}</Chip></div>
         <dl className="kv" style={{ textAlign: 'left' }}>
           <dt>Tanggal lahir</dt><dd>{U.fmtLong(s.birth_date)} ({U.age(s.birth_date)} th)</dd>
@@ -48,7 +48,7 @@ export default function StudentProfile() {
 
       <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
         <div className="card">
-          <h3 className="disp" style={{ fontSize: 22 }}>Riwayat absensi</h3>
+          <h3>Riwayat absensi</h3>
           <div className="mini">
             <div><b style={{ color: 'var(--gd)' }}>{sum.hadir}</b><span>Hadir</span></div>
             <div><b style={{ color: 'var(--blue)' }}>{sum.izin}</b><span>Izin</span></div>
@@ -66,7 +66,7 @@ export default function StudentProfile() {
         </div>
 
         <div className="card">
-          <h3 className="disp" style={{ fontSize: 22 }}>Riwayat pembayaran</h3>
+          <h3>Riwayat pembayaran</h3>
           {s.status === 'member' ? months.map((m) => {
             const p = paid[m.slice(0, 7)];
             return (

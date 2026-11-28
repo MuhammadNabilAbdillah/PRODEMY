@@ -36,6 +36,15 @@ export const age = (birth, ref = todayStr()) => {
   if (r.getUTCMonth() < b.getUTCMonth() || (r.getUTCMonth() === b.getUTCMonth() && r.getUTCDate() < b.getUTCDate())) a--;
   return a;
 };
+const isLeap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+/** Ulang tahun berikutnya dari tanggal lahir: { next, daysLeft, turning } (29 Februari dirayakan 28 Februari di tahun biasa) */
+export function nextBirthday(birth, ref = todayStr()) {
+  const y = Number(ref.slice(0, 4)), m = Number(birth.slice(5, 7)), d = Number(birth.slice(8, 10)), by = Number(birth.slice(0, 4));
+  const at = (yr) => ymd(yr, m, m === 2 && d === 29 && !isLeap(yr) ? 28 : d);
+  let next = at(y);
+  if (next < ref) next = at(y + 1);
+  return { next, daysLeft: diffDays(ref, next), turning: Number(next.slice(0, 4)) - by };
+}
 /** Tanggal latihan (YYYY-MM-DD) dalam satu bulan untuk hari-hari tertentu (0=Minggu ... 6=Sabtu) */
 export function trainingDates(year, month, days) {
   const out = [], last = monthEnd(ymd(year, month));
@@ -64,6 +73,7 @@ export function waLink(phone, msg) {
 export const waIuran = (s, label, total = FEE) => `Halo Bapak/Ibu ${s.parent_name}, salam dari Brother Academy. Kami mengingatkan iuran member ${s.name} untuk ${label} sebesar ${rupiah(total)} belum kami terima. Mohon konfirmasinya. Terima kasih.`;
 export const waTrial = (s) => `Halo Bapak/Ibu ${s.parent_name}, salam dari Brother Academy. Masa trial gratis ${s.name} ${trialDaysLeft(s) < 0 ? 'sudah berakhir' : 'akan berakhir'} pada ${fmtLong(trialEnds(s))}. Apakah ingin lanjut menjadi member (${rupiah(FEE)}/bulan)? Mohon konfirmasinya. Terima kasih.`;
 export const waBirthday = (s) => `Selamat ulang tahun ${s.name}! Semoga sehat, makin semangat berlatih, dan sukses selalu. Salam dari seluruh keluarga Brother Academy.`;
+export const waCoachBirthday = (c) => `Selamat ulang tahun, ${c.name}! Terima kasih sudah melatih dan mendampingi anak-anak di Brother Academy. Semoga sehat, bahagia, dan sukses selalu.`;
 export const waAbsen = (s) => `Halo Bapak/Ibu ${s.parent_name}, salam dari Brother Academy. Kami melihat ${s.name} tidak hadir pada 3 latihan terakhir. Apakah ada kendala? Kami tunggu ${s.name} di latihan berikutnya ya. Terima kasih.`;
 
 export const cleanMsg = (e) => {

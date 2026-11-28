@@ -73,14 +73,14 @@ export default function StudentImport() {
       )}
       <div className="grid g2">
         <form className="card" onSubmit={run}>
-          <h3 className="disp" style={{ fontSize: 22 }}>1. Unggah file</h3>
+          <h3>1. Unggah file</h3>
           <p style={{ color: 'var(--mut)', marginBottom: 14 }}>Pilih file Excel (.xlsx) yang sudah diisi sesuai template. Murid dengan nama dan tanggal lahir yang sama dengan data yang sudah ada akan dilewati.</p>
           <input type="file" accept=".xlsx,.xls,.csv" onChange={(e) => setFile(e.target.files[0] || null)} style={{ marginBottom: 14 }} />
           <button className="btn" disabled={!file || busy}><i className="bi bi-upload" /> {busy ? 'Mengimpor...' : 'Impor sekarang'}</button>{' '}
           <Link className="btn ghost" to="/students">Kembali</Link>
         </form>
         <div className="card">
-          <h3 className="disp" style={{ fontSize: 22 }}>Template</h3>
+          <h3>Template</h3>
           <p style={{ color: 'var(--mut)', marginBottom: 14 }}>Unduh template, isi data murid mulai baris ke-2, lalu unggah di sebelah.</p>
           <button className="btn dark" onClick={importTemplate}><i className="bi bi-file-earmark-excel" /> Unduh template</button>
           <ul style={{ margin: '14px 0 0 18px', color: 'var(--mut)' }}>

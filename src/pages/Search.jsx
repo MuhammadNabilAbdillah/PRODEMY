@@ -25,7 +25,7 @@ export default function Search() {
   return (
     <>
       <div className="card" style={{ marginBottom: 16 }}>
-        <h3 className="disp" style={{ fontSize: 22 }}>Murid ({data.students.length})</h3>
+        <h3>Murid ({data.students.length})</h3>
         {data.students.length ? data.students.map((s) => (
           <Link className="bd" to={`/students/${s.id}`} key={s.id}>
             <Avatar photo={s.photo} name={s.name} />
@@ -35,7 +35,7 @@ export default function Search() {
         )) : <Empty>Tidak ada murid yang cocok dengan "{q}".</Empty>}
       </div>
       <div className="card">
-        <h3 className="disp" style={{ fontSize: 22 }}>Coach ({data.coaches.length})</h3>
+        <h3>Coach ({data.coaches.length})</h3>
         {data.coaches.length ? data.coaches.map((c) => (
           <Link className="bd" to={`/coaches/${c.id}`} key={c.id}>
             <Avatar photo={c.photo} name={c.name} />

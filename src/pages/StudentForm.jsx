@@ -68,12 +68,12 @@ export default function StudentForm() {
       {errs.form && <div className="alert red">{errs.form}</div>}
 
       <section className="card">
-        <h3 className="disp">Foto murid</h3>
+        <h3>Foto murid</h3>
         <PhotoPicker value={file} onChange={setFile} current={old?.photo} name={f.name} disabled={busy} />
       </section>
 
       <section className="card">
-        <h3 className="disp">Data murid</h3>
+        <h3>Data murid</h3>
         <div className="form">
           <Field label="Nama murid" error={errs.name} full><input value={f.name} onChange={on('name')} /></Field>
           <Field label="Tanggal lahir" error={errs.birth_date}><input type="date" value={f.birth_date} max={U.todayStr()} onChange={on('birth_date')} /></Field>
@@ -87,7 +87,7 @@ export default function StudentForm() {
       </section>
 
       <section className="card">
-        <h3 className="disp">Data orang tua</h3>
+        <h3>Data orang tua</h3>
         <div className="form">
           <Field label="Nama orang tua" error={errs.parent_name}><input value={f.parent_name} onChange={on('parent_name')} /></Field>
           <Field label="Pekerjaan orang tua" error={errs.parent_job}><input value={f.parent_job} onChange={on('parent_job')} /></Field>
@@ -96,7 +96,7 @@ export default function StudentForm() {
       </section>
 
       <section className="card">
-        <h3 className="disp">Keanggotaan</h3>
+        <h3>Keanggotaan</h3>
         <div className="form">
           <Field label="Status keanggotaan">
             <select value={f.status} onChange={on('status')}>

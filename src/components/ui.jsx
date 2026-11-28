@@ -188,3 +188,17 @@ export function PhotoPicker({ value, onChange, current, dataUrl, name, error, ro
     </div>
   );
 }
+
+/** Kolom password dengan tombol tampil/sembunyi */
+export function PasswordInput({ value, onChange, placeholder, required, autoComplete = 'new-password', id, style, autoFocus }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="pw" style={style}>
+      <input id={id} type={show ? 'text' : 'password'} value={value} onChange={onChange} placeholder={placeholder} required={required} autoComplete={autoComplete} autoFocus={autoFocus} />
+      <button type="button" className="pw-eye" onClick={() => setShow((x) => !x)} aria-label={show ? 'Sembunyikan password' : 'Tampilkan password'}><i className={`bi bi-eye${show ? '-slash' : ''}`} /></button>
+    </div>
+  );
+}
+
+/** Logo Brother Academy di kotak putih */
+export const Logo = ({ size = '' }) => <span className={`logo-tile ${size}`}><img src="/images/logo.png" alt="Brother Academy" /></span>;

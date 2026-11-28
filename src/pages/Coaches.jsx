@@ -10,7 +10,7 @@ export default function Coaches() {
   const { data, loading, error, reload } = useData(() => fetchAll('coaches'), []);
   if (loading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
-  const list = [...data].sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name));
+  const list = data.map((c) => ({ ...c, bd: U.nextBirthday(c.birth_date) })).sort((a, b) => a.role.localeCompare(b.role) || a.name.localeCompare(b.name));
 
   const del = async (c) => {
     if (!(await toast.confirm(`Hapus ${c.name}?`, { title: 'Hapus data coach', okText: 'Ya, hapus', danger: true }))) return;
@@ -29,6 +29,7 @@ export default function Coaches() {
               <Avatar photo={c.photo} name={c.name} />
               <b className="coach-name">{c.name}</b>
               <Chip>{c.role}</Chip>
+              {c.bd.daysLeft <= 7 && <Chip tone="today"><i className="bi bi-cake2" /> {c.bd.daysLeft === 0 ? 'Ulang tahun hari ini' : c.bd.daysLeft === 1 ? 'Ulang tahun besok' : `Ulang tahun ${c.bd.daysLeft} hari lagi`}</Chip>}
             </Link>
             <ul className="coach-info">
               <li><i className="bi bi-cake2" /> {U.fmtLong(c.birth_date)}</li>

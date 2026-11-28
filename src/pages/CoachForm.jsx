@@ -59,12 +59,12 @@ export default function CoachForm() {
       {errs.form && <div className="alert red">{errs.form}</div>}
 
       <section className="card">
-        <h3 className="disp">Foto coach</h3>
+        <h3>Foto coach</h3>
         <PhotoPicker value={file} onChange={setFile} current={old?.photo} name={f.name} disabled={busy} />
       </section>
 
       <section className="card">
-        <h3 className="disp">Data coach</h3>
+        <h3>Data coach</h3>
         <div className="form">
           <Field label="Nama" error={errs.name} full><input value={f.name} onChange={on('name')} /></Field>
           <Field label="Posisi"><select value={f.role} onChange={on('role')}><option>Coach</option><option>Asisten Coach</option></select></Field>

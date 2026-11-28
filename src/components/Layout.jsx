@@ -2,17 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
-import { TitleCtx } from './ui';
+import { Logo, TitleCtx } from './ui';
 import { todayStr } from '../lib/utils';
 
-const fmtClock = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Makassar', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+const fmtClock = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Makassar', hour: '2-digit', minute: '2-digit', hour12: false });
 const fmtDate = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Makassar', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-
-export function toggleTheme() {
-  const d = document.documentElement, t = d.dataset.theme === 'dark' ? 'light' : 'dark';
-  d.dataset.theme = t;
-  try { localStorage.setItem('prodemy-theme', t); } catch { /* abaikan */ }
-}
 
 const Item = ({ to, icon, children }) => (
   <NavLink to={to} className={({ isActive }) => (isActive ? 'on' : '')}><i className={`bi bi-${icon}`} /> {children}</NavLink>
@@ -23,14 +17,14 @@ export default function Layout() {
   const [title, setTitle] = useState('');
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(new Date());
-  const [bdays, setBdays] = useState(0);
+  const [bdays, setBdays] = useState({ students: 0, coaches: 0 });
   const [params] = useSearchParams();
   const [q, setQ] = useState(params.get('q') || '');
   const nav = useNavigate();
   const loc = useLocation();
   const [pendingProofs, setPendingProofs] = useState(0);
 
-  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(t); }, []);
   // menu samping (HP): tutup saat pindah halaman, kunci gulir latar saat terbuka, tutup dengan tombol Esc
   useEffect(() => { setOpen(false); }, [loc.pathname]);
   useEffect(() => {
@@ -44,20 +38,25 @@ export default function Layout() {
     supabase.from('payment_submissions').select('id', { count: 'exact', head: true }).eq('status', 'menunggu')
       .then(({ count }) => setPendingProofs(count || 0));
   }, [loc.pathname]);
+  // pengingat ulang tahun hari ini: murid dan coach
   useEffect(() => {
     if (!isAdmin) return;
     const md = todayStr().slice(5);
-    supabase.from('students').select('birth_date').neq('status', 'berhenti')
-      .then(({ data }) => setBdays((data || []).filter((s) => s.birth_date.slice(5) === md).length));
+    const today = (rows) => (rows || []).filter((r) => r.birth_date.slice(5) === md).length;
+    Promise.all([
+      supabase.from('students').select('birth_date').neq('status', 'berhenti'),
+      supabase.from('coaches').select('birth_date'),
+    ]).then(([s, c]) => setBdays({ students: today(s.data), coaches: today(c.data) }));
   }, [isAdmin]);
+  const bellText = [bdays.coaches && `${bdays.coaches} coach`, bdays.students && `${bdays.students} murid`].filter(Boolean).join(' & ');
 
   return (
     <TitleCtx.Provider value={setTitle}>
       {open && <div className="side-back" onClick={() => setOpen(false)} aria-hidden="true" />}
       <aside className={`side${open ? ' open' : ''}`} onClick={() => setOpen(false)}>
         <div className="brand">
-          <span className="logo-tile"><img src="/images/logo.png" alt="" /></span>
-          <div><b className="disp">PRODEMY</b><small>Brother Academy</small></div>
+          <Logo />
+          <div><b>PRODEMY</b><small>Brother Academy</small></div>
         </div>
         <nav>
           {isAdmin ? (
@@ -94,24 +93,19 @@ export default function Layout() {
       <main>
         <header className="top">
           <button type="button" className="burger" onClick={() => setOpen((o) => !o)} aria-label="Buka menu" aria-expanded={open}><i className="bi bi-list" /></button>
-          <div>
-            <h1 className="disp">{title}</h1>
-            <p>{fmtDate.format(now)} · <b>{fmtClock.format(now).replace(/:/g, '.')}</b> WITA</p>
+          <div className="top-t">
+            <h1>{title}</h1>
+            <p>{fmtDate.format(now)} · {fmtClock.format(now).replace(':', '.')} WITA</p>
           </div>
-          <div className="tools">
-            {isAdmin && (
-              <>
-                <form className="search" onSubmit={(e) => { e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`); }}>
-                  <i className="bi bi-search" />
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari murid atau coach" autoComplete="off" />
-                </form>
-                {bdays > 0 && <Link to="/dashboard" className="bell"><i className="bi bi-cake2" /> {bdays} ulang tahun hari ini</Link>}
-              </>
-            )}
-            <button type="button" className="theme" onClick={toggleTheme} title="Ganti mode terang / gelap" aria-label="Ganti mode terang atau gelap">
-              <i className="bi bi-moon-stars moon" /><i className="bi bi-sun sun" />
-            </button>
-          </div>
+          {isAdmin && (
+            <div className="tools">
+              <form className="search" onSubmit={(e) => { e.preventDefault(); nav(`/search?q=${encodeURIComponent(q)}`); }}>
+                <i className="bi bi-search" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari murid atau coach" autoComplete="off" />
+              </form>
+              {bellText && <Link to="/dashboard#ultah" className="bell"><i className="bi bi-cake2" /> Ulang tahun hari ini: {bellText}</Link>}
+            </div>
+          )}
         </header>
         <Outlet />
       </main>

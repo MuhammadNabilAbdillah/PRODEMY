@@ -72,14 +72,14 @@ export default function Reports() {
           </div>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))' }}>
             <div className="card" style={{ padding: '8px 12px' }}>
-              <h3 className="disp" style={{ fontSize: 22, padding: '12px 8px 0' }}>Per kategori</h3>
+              <h3 style={{ padding: '12px 8px 0' }}>Per kategori</h3>
               <table>
                 <thead><tr><th>Kategori</th><th>Murid</th><th>Member</th><th>Trial</th><th>Kehadiran</th></tr></thead>
                 <tbody>{U.CATS.map((c) => <tr key={c}><td><b>KU {c}</b></td><td>{r.perKu[c].total}</td><td>{r.perKu[c].member}</td><td>{r.perKu[c].trial}</td><td>{r.perKu[c].sessions ? r.perKu[c].rate + '%' : '-'}</td></tr>)}</tbody>
               </table>
             </div>
             <div className="card">
-              <h3 className="disp" style={{ fontSize: 22 }}>Pemasukan {U.MONTHS[month - 1]}</h3>
+              <h3>Pemasukan {U.MONTHS[month - 1]}</h3>
               <div className="money">{U.rupiah(r.income)}</div>
               <p style={{ color: 'var(--mut)', marginTop: 6 }}>dari target {U.rupiah(r.target)} · {r.paidCount} dari {r.memberTotal} member sudah bayar</p>
               <div className="track" style={{ marginTop: 12 }}><div style={{ height: '100%', width: `${U.pct(r.income, r.target)}%`, background: 'var(--g)', borderRadius: 99 }} /></div>
@@ -88,13 +88,13 @@ export default function Reports() {
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', marginTop: 16 }}>
             {[['Murid baru', r.newStudents, ''], ['Member baru', r.newMembers, ''], ['Berhenti', r.stopped, 'red']].map(([title, list, tone]) => (
               <div className="card" key={title}>
-                <h3 className="disp" style={{ fontSize: 20 }}>{title} ({list.length})</h3>
+                <h3>{title} ({list.length})</h3>
                 {list.length ? list.map((s) => <div className="bd" key={s.id}><b>{s.name}</b><Chip tone={tone} className="tag">KU {s.category}</Chip></div>) : <Empty>Tidak ada.</Empty>}
               </div>
             ))}
           </div>
           <div className="card" style={{ marginTop: 16, padding: '8px 12px', overflowX: 'auto' }}>
-            <h3 className="disp" style={{ fontSize: 22, padding: '12px 8px 0' }}>Belum bayar bulan {U.MONTHS[month - 1]} ({r.unpaid.length})</h3>
+            <h3 style={{ padding: '12px 8px 0' }}>Belum bayar bulan {U.MONTHS[month - 1]} ({r.unpaid.length})</h3>
             <table>
               <thead><tr><th>Member</th><th>Kategori</th><th>Total bulan belum bayar</th><th /></tr></thead>
               <tbody>
