@@ -41,9 +41,10 @@ export default function ParentLogin() {
     <AuthShell tone="ortu">
       <Link to="/masuk" className="au-back"><i className="bi bi-arrow-left" /> Pilih jenis masuk</Link>
       <form onSubmit={submit}>
-        <span className="au-badge"><i className="bi bi-people-fill" /></span>
-        <h1>Masuk sebagai Orang tua</h1>
-        <p className="au-s">Cukup tulis nama lengkap dan tanggal lahir anak. Tidak perlu akun atau password.</p>
+        <div className="au-head">
+          <span className="au-badge"><i className="bi bi-people-fill" /></span>
+          <div><h1>Masuk sebagai Orang tua</h1><p className="au-s">Cukup tulis nama lengkap dan tanggal lahir anak. Tidak perlu akun atau password.</p></div>
+        </div>
         {!configured && <div className="alert red">File .env belum diisi (VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY).</div>}
         <div className="au-f">
           <label htmlFor="pn">Nama lengkap anak</label>
@@ -52,13 +53,10 @@ export default function ParentLogin() {
         <div className="au-f">
           <label htmlFor="pb">Tanggal lahir anak</label>
           <div className="au-ic"><i className="bi bi-calendar-event" /><input id="pb" type="date" max={U.todayStr()} value={birth} onChange={(e) => setBirth(e.target.value)} /></div>
-          <small className="au-help">Pilih dari kalender sesuai tanggal lahir anak.</small>
         </div>
         <label className="au-check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /><span><b>Ingat saya di perangkat ini</b><small>Jangan dicentang di perangkat umum</small></span></label>
         <button className="btn au-go" disabled={busy || name.trim().length < 2 || !birth || wait > 0}>{wait > 0 ? `Coba lagi dalam ${fmtWait(wait)}` : busy ? 'Memeriksa...' : <>Masuk <i className="bi bi-arrow-right" /></>}</button>
         <p className="au-alt">Anak belum terdaftar? <Link to="/daftar">Daftar di sini</Link></p>
-        <div className="au-or"><span>atau</span></div>
-        <Link className="au-switch" to="/masuk/admin"><i className="bi bi-shield-lock-fill" /> Masuk sebagai Admin</Link>
       </form>
     </AuthShell>
   );

@@ -36,9 +36,10 @@ export default function Login() {
     <AuthShell tone="admin">
       <Link to="/masuk" className="au-back"><i className="bi bi-arrow-left" /> Pilih jenis masuk</Link>
       <form onSubmit={submit}>
-        <span className="au-badge"><i className="bi bi-shield-lock-fill" /></span>
-        <h1>Masuk sebagai Admin</h1>
-        <p className="au-s">Khusus admin dan bendahara Brother Academy.</p>
+        <div className="au-head">
+          <span className="au-badge"><i className="bi bi-shield-lock-fill" /></span>
+          <div><h1>Masuk sebagai Admin</h1><p className="au-s">Khusus admin dan bendahara Brother Academy.</p></div>
+        </div>
         {!configured && <div className="alert red">File .env belum diisi (VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY).</div>}
         {notice && <div className="alert amb"><i className="bi bi-clock-history" /> {notice}</div>}
         <div className="au-f">

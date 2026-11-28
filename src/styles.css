@@ -945,3 +945,33 @@ details.pay form{position:absolute;right:30px;background:var(--surface);border:1
 /* lingkaran dekorasi selalu melayang (tidak ikut mengisi tinggi banner) */
 .au-hero>.au-blob,.reg-hero>.au-blob,.wl>.au-blob{position:absolute!important;z-index:0}
 .au-hero,.reg-hero,.dh,.pay-hero,.ph,.wl{isolation:isolate}
+
+/* ====================== login: lebih ringkas, muat satu layar laptop ====================== */
+.au-side{padding:20px 24px}
+.au-back{margin-bottom:14px;padding:6px 13px 6px 9px;font-size:13px}
+.au-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.au-badge{width:52px;height:52px;border-radius:17px;font-size:24px;margin:0;flex:none}
+.au-card h1{font-size:25px}
+.au-s{margin:3px 0 0;font-size:13.5px;line-height:1.45}
+.au-f{margin-bottom:12px}
+.au-f label{margin-bottom:6px}
+.au-f input,.pw input{min-height:48px}
+.au-check{margin:4px 0 14px}
+.au-go{min-height:52px}
+.au-alt{margin-top:14px}
+.au-or{margin:16px 0 12px}
+.au-switch{min-height:46px}
+.au-card .alert{margin-bottom:12px}
+.au-hero{padding:40px 52px}
+@media(max-height:700px) and (min-width:901px){
+  .au-hero{padding:30px 48px}.au-copy p{margin:8px 0 16px}.au-feat{gap:8px}
+  .au-side{padding:12px 24px}.au-back{margin-bottom:8px}.au-head{margin-bottom:12px}
+  .au-badge{width:44px;height:44px;font-size:20px;border-radius:14px}.au-card h1{font-size:22px}
+  .au-f{margin-bottom:9px}.au-f input,.pw input{min-height:44px}.au-check{margin:2px 0 10px}.au-go{min-height:48px}
+}
+@media(max-width:900px){
+  .au-hero{padding:22px 20px 64px}
+  .au-card{padding:20px 18px 22px}
+  .au-head{margin-bottom:16px}
+  .au-card h1{font-size:22px}
+}
