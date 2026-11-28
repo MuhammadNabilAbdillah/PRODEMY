@@ -17,10 +17,14 @@ export default function RegisterPage() {
         </div>
       </header>
       <main className="pub-main">
-        <Link to="/masuk" className="back-link"><i className="bi bi-arrow-left" /> Kembali</Link>
-        <div className="pb-head">
+        <div className="reg-hero">
+          <div className="au-blob b1" aria-hidden="true" />
+          <Link to="/masuk" className="back-link glass"><i className="bi bi-arrow-left" /> Kembali</Link>
           <h1>Daftar Brother Academy</h1>
-          <p className="pb-mut">Isi data orang tua dan anak. Setelah itu Anda langsung masuk ke dashboard.</p>
+          <p>Isi data orang tua dan anak. Setelah itu Anda langsung masuk ke dashboard.</p>
+          <ol className="reg-steps">
+            <li><b>1</b> Data orang tua</li><li><b>2</b> Pilih paket</li><li><b>3</b> Data anak</li>
+          </ol>
         </div>
         <RegisterForm onDone={(token) => { if (token) setToken(token, false); nav('/anak', { replace: true }); }} />
       </main>

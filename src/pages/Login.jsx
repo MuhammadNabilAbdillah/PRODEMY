@@ -3,7 +3,8 @@ import { Link, Navigate } from 'react-router-dom';
 import { homeFor, useAuth } from '../lib/auth';
 import { configured } from '../lib/supabase';
 import { fmtWait, lockLeft } from '../lib/security';
-import { Logo, PasswordInput, useToast } from '../components/ui';
+import { PasswordInput, useToast } from '../components/ui';
+import AuthShell from '../components/AuthShell';
 
 /** Masuk khusus admin dan bendahara (username + password) */
 export default function Login() {
@@ -32,32 +33,27 @@ export default function Login() {
   };
 
   return (
-    <div className="auth admin">
-      <div className="auth-card">
-        <Link to="/masuk" className="auth-back"><i className="bi bi-arrow-left" /> Pilih jenis masuk</Link>
-        <div className="auth-brand">
-          <Logo size="lg" />
-          <div><b>PRODEMY</b><small>Brother Academy</small></div>
+    <AuthShell tone="admin">
+      <Link to="/masuk" className="au-back"><i className="bi bi-arrow-left" /> Pilih jenis masuk</Link>
+      <form onSubmit={submit}>
+        <span className="au-badge"><i className="bi bi-shield-lock-fill" /></span>
+        <h1>Masuk sebagai Admin</h1>
+        <p className="au-s">Khusus admin dan bendahara Brother Academy.</p>
+        {!configured && <div className="alert red">File .env belum diisi (VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY).</div>}
+        {notice && <div className="alert amb"><i className="bi bi-clock-history" /> {notice}</div>}
+        <div className="au-f">
+          <label htmlFor="lu">Username</label>
+          <div className="au-ic"><i className="bi bi-person" /><input id="lu" value={u} onChange={(e) => setU(e.target.value)} autoFocus autoCapitalize="none" autoCorrect="off" autoComplete="username" placeholder="Contoh: admin" /></div>
         </div>
-        <form onSubmit={submit}>
-          <span className="auth-badge"><i className="bi bi-shield-lock-fill" /></span>
-          <h1>Masuk sebagai Admin</h1>
-          <p className="s">Khusus admin dan bendahara Brother Academy.</p>
-          {!configured && <div className="alert red">File .env belum diisi (VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY).</div>}
-          {notice && <div className="alert amb"><i className="bi bi-clock-history" /> {notice}</div>}
-          <div className="auth-f">
-            <label htmlFor="lu">Username</label>
-            <div className="ic"><i className="bi bi-person" /><input id="lu" value={u} onChange={(e) => setU(e.target.value)} autoFocus autoCapitalize="none" autoCorrect="off" autoComplete="username" placeholder="Contoh: admin" /></div>
-          </div>
-          <div className="auth-f">
-            <label htmlFor="lp">Password</label>
-            <PasswordInput id="lp" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" />
-          </div>
-          <label className="auth-check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Ingat saya di perangkat ini <small>(jangan dicentang di komputer umum)</small></label>
-          <button className="btn auth-go" disabled={busy || !u || !p || wait > 0}>{wait > 0 ? `Coba lagi dalam ${fmtWait(wait)}` : busy ? 'Masuk...' : 'Masuk'}</button>
-          <p className="auth-alt sm"><Link to="/masuk/ortu">Anda orang tua murid? Masuk di sini</Link></p>
-        </form>
-      </div>
-    </div>
+        <div className="au-f">
+          <label htmlFor="lp">Password</label>
+          <PasswordInput id="lp" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" placeholder="Masukkan password" />
+        </div>
+        <label className="au-check"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /><span><b>Ingat saya di perangkat ini</b><small>Jangan dicentang di komputer umum</small></span></label>
+        <button className="btn au-go" disabled={busy || !u || !p || wait > 0}>{wait > 0 ? `Coba lagi dalam ${fmtWait(wait)}` : busy ? 'Masuk...' : <>Masuk <i className="bi bi-arrow-right" /></>}</button>
+        <div className="au-or"><span>atau</span></div>
+        <Link className="au-switch" to="/masuk/ortu"><i className="bi bi-people-fill" /> Masuk sebagai Orang tua</Link>
+      </form>
+    </AuthShell>
   );
 }
