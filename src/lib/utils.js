@@ -26,6 +26,7 @@ export const monthStart = (s) => s.slice(0, 7) + '-01';
 export const monthEnd = (s) => { const d = U(monthStart(s)); d.setUTCMonth(d.getUTCMonth() + 1); d.setUTCDate(0); return S(d); };
 export const ymd = (y, m, d = 1) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 export const weekday = (s) => U(s).getUTCDay();
+export const fmtShort = (s) => new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(U(s));
 export const fmtLong = (s, o = { day: '2-digit', month: 'long', year: 'numeric' }) => new Intl.DateTimeFormat('id-ID', { ...o, timeZone: 'UTC' }).format(U(s));
 export const fmtDayLong = (s) => fmtLong(s, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
 export const monthLabel = (s) => `${MONTHS[Number(s.slice(5, 7)) - 1]} ${s.slice(0, 4)}`;

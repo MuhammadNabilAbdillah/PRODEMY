@@ -42,15 +42,15 @@ export default function Trials() {
                 <tr key={s.id}>
                   <td><div className="who"><Avatar photo={s.photo} name={s.name} /><div><b>{s.name}</b><small>{s.parent_name} · {s.parent_phone}</small>{s.source === 'online' && <Chip tone="blue" className="src">Daftar online · {s.plan === 'member' ? 'Member' : 'Reguler'}</Chip>}</div></div></td>
                   <td><Chip>KU {s.category}</Chip></td>
-                  <td className="nw">{U.fmtLong(U.joinedAt(s))}</td>
-                  <td className="nw">{U.fmtLong(U.trialEnds(s))}</td>
+                  <td className="nw">{U.fmtShort(U.joinedAt(s))}</td>
+                  <td className="nw">{U.fmtShort(U.trialEnds(s))}</td>
                   <td>{d < 0 ? <Chip tone="red">Trial habis {Math.abs(d)} hari lalu</Chip> : d <= 7 ? <Chip tone="amb">Habis {d === 0 ? 'hari ini' : `${d} hari lagi`}</Chip> : <Chip>Trial aktif · {d} hari lagi</Chip>}</td>
-                  <td className="acts-td">
+                  <td className="acts-td"><div className="row-acts">
                     <WaBtn href={U.waLink(s.parent_phone, U.waTrial(s))} />{' '}
-                    <button className="btn sm" onClick={() => convert(s)}>Lanjut jadi member</button>{' '}
+                    <button className="btn sm" onClick={() => convert(s)}>Jadi member</button>{' '}
                     <button className="btn red sm" onClick={() => stop(s)}>Tidak lanjut</button>{' '}
                     <Link className="btn ghost sm" to={`/students/${s.id}/edit`}>Edit</Link>
-                  </td>
+                  </div></td>
                 </tr>
               );
             })}

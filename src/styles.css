@@ -1018,3 +1018,22 @@ tbody tr{transition:background .15s}
   td.acts-td:empty{display:none!important}
   td[data-label=""]:not(.acts-td){padding-left:0}
 }
+
+/* ---- tabel: kolom aksi satu baris, kolom data lebih ringkas ---- */
+.acts-td{width:1%;white-space:nowrap;min-width:0;max-width:none;text-align:right}
+.row-acts{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:nowrap}
+.row-acts .btn,.row-acts details,.acts-td .btn,.acts-td details{margin:0}
+.row-acts .btn{white-space:nowrap}
+.tcard td,.tcard th{padding-left:10px;padding-right:10px}
+.tcard td:first-child,.tcard th:first-child{padding-left:14px}
+.tcard td:last-child{padding-right:14px}
+@media(max-width:720px){
+  td.acts-td{display:block!important;width:auto;padding:12px 0 6px!important;text-align:left;white-space:normal}
+  td.acts-td .row-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  td.acts-td .row-acts>:last-child:nth-child(odd),td.acts-td .row-acts>:only-child{grid-column:1/-1}
+  td.acts-td .row-acts .btn,td.acts-td .row-acts details,td.acts-td .row-acts summary{width:100%;min-height:42px;margin:0!important}
+  .tcard td,.tcard th{padding-left:0;padding-right:0}
+  .tcard td:first-child{padding-left:0}
+  td{padding-left:42%!important}
+  td:first-child,td.acts-td,td[colspan]{padding-left:0!important}
+}

@@ -123,13 +123,13 @@ export default function Payments() {
                   <td><div className="who"><Avatar photo={m.photo} name={m.name} /><b>{m.name}</b></div></td>
                   <td><Chip>KU {m.category}</Chip></td>
                   <td>{p ? <Chip tone="ok"><i className="bi bi-check-lg" /> Lunas</Chip> : <Chip tone="red">Belum bayar</Chip>}</td>
-                  <td className="nw">{p ? U.fmtLong(p.paid_at) : '-'}</td>
+                  <td className="nw">{p ? U.fmtShort(p.paid_at) : '-'}</td>
                   <td>{p?.proof ? <FileLink bucket="proofs" path={p.proof} /> : '-'}</td>
-                  <td className="acts-td">
+                  <td className="acts-td"><div className="row-acts">
                     {!p && <WaBtn href={U.waLink(m.parent_phone, U.waIuran(m, U.monthLabel(period)))} />}
                     <PayForm label={p ? 'Ubah bukti' : 'Tandai lunas'} onSave={(f) => pay(m, f)} />
                     {p && <button className="btn red sm" onClick={() => cancel(m)}>Batalkan</button>}
-                  </td>
+                  </div></td>
                 </tr>
               );
             })}

@@ -82,7 +82,7 @@ export default function Submissions() {
                     {s.status === 'ditolak' && s.reject_reason && <div><small>{s.reject_reason}</small></div>}
                   </td>
                   <td><FileLink bucket="proofs" path={s.proof} /></td>
-                  <td className="acts-td">
+                  <td className="acts-td"><div className="row-acts">
                     {s.status === 'menunggu' && (
                       <>
                         <button className="btn sm" disabled={busyId === s.id} onClick={() => approve(s, kids)}>Setujui</button>{' '}
@@ -90,7 +90,7 @@ export default function Submissions() {
                       </>
                     )}
                     {parent?.parent_phone && <WaBtn href={U.waLink(parent.parent_phone, `Halo Bapak/Ibu ${parent.parent_name}, salam dari Brother Academy. Terkait bukti pembayaran ${kids.map((k) => k.name).join(', ')} untuk ${U.monthLabel(s.period)}.`)} />}
-                  </td>
+                  </div></td>
                 </tr>
               );
             })}

@@ -62,14 +62,14 @@ export default function Students() {
               <tr key={s.id}>
                 <td><div className="who"><Avatar photo={s.photo} name={s.name} /><div><Link to={`/students/${s.id}`}><b>{s.name}</b></Link><small>{U.age(s.birth_date)} tahun</small></div></div></td>
                 <td><Chip>KU {s.category}</Chip> <Chip tone={U.STATUS_CHIP[s.status]}>{cap(s.status)}</Chip></td>
-                <td className="nw">{U.fmtLong(s.birth_date)}</td>
+                <td className="nw">{U.fmtShort(s.birth_date)}</td>
                 <td>{s.parent_name}<small style={{ display: 'block', color: 'var(--mut)' }}>{s.parent_job}</small></td>
                 <td className="nw"><a target="_blank" rel="noreferrer" href={U.waLink(s.parent_phone, '')} style={{ color: 'var(--gd)', fontWeight: 700 }}><i className="bi bi-whatsapp" /> {s.parent_phone}</a></td>
-                <td className="acts-td">
+                <td className="acts-td"><div className="row-acts">
                   <Link className="btn ghost sm" to={`/students/${s.id}`}>Profil</Link>{' '}
                   <Link className="btn ghost sm" to={`/students/${s.id}/edit`}>Edit</Link>{' '}
                   <button className="btn red sm" onClick={() => del(s)}>Hapus</button>
-                </td>
+                </div></td>
               </tr>
             ))}
             {!list.length && <tr><td colSpan={7}><Empty>Belum ada data murid yang cocok.</Empty></td></tr>}
