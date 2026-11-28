@@ -25,14 +25,18 @@ export default function Welcome() {
         <div className="wl-cards">
           <Link to="/masuk/ortu" className="wl-card parent">
             <span className="wl-ico"><i className="bi bi-people-fill" /></span>
-            <b>Orang tua</b>
-            <small>Cukup nama dan tanggal lahir anak. Pantau kehadiran, jadwal, dan bayar iuran.</small>
+            <div className="wl-t"><b>Masuk sebagai Orang tua</b><small>Sudah terdaftar? Cukup nama dan tanggal lahir anak untuk memantau kehadiran, jadwal, dan bayar iuran.</small></div>
             <span className="wl-go">Masuk <i className="bi bi-arrow-right" /></span>
+          </Link>
+          <Link to="/daftar" className="wl-card reg">
+            <span className="wl-new">Baru bergabung</span>
+            <span className="wl-ico"><i className="bi bi-person-plus-fill" /></span>
+            <div className="wl-t"><b>Daftarkan anak</b><small>Anak belum terdaftar di Brother Academy? Isi formulir pendaftaran, hanya beberapa menit.</small></div>
+            <span className="wl-go">Daftar sekarang <i className="bi bi-arrow-right" /></span>
           </Link>
           <Link to="/masuk/admin" className="wl-card admin">
             <span className="wl-ico"><i className="bi bi-shield-lock-fill" /></span>
-            <b>Admin</b>
-            <small>Untuk admin dan bendahara Brother Academy.</small>
+            <div className="wl-t"><b>Masuk sebagai Admin</b><small>Untuk admin dan bendahara Brother Academy.</small></div>
             <span className="wl-go">Masuk <i className="bi bi-arrow-right" /></span>
           </Link>
         </div>
@@ -41,7 +45,6 @@ export default function Welcome() {
           <span><i className="bi bi-clipboard2-check" /> Absensi</span>
           <span><i className="bi bi-cash-coin" /> Pembayaran</span>
         </div>
-        <p className="wl-foot">Anak belum terdaftar? <Link to="/daftar">Daftar Brother Academy</Link></p>
       </div>
     </div>
   );
