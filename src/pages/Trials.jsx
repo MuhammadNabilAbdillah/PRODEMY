@@ -32,7 +32,7 @@ export default function Trials() {
     <>
       {expired > 0 && <div className="alert red">{expired} murid masa trial gratisnya sudah habis. Konfirmasi lanjut menjadi member atau tandai tidak lanjut.</div>}
       {soon > 0 && <div className="alert amb">{soon} murid masa trialnya akan habis dalam 7 hari.</div>}
-      <div className="card" style={{ padding: '8px 12px', overflowX: 'auto' }}>
+      <div className="card tcard">
         <table>
           <thead><tr><th>Murid</th><th>Kategori</th><th>Tanggal daftar</th><th>Trial berakhir</th><th>Status</th><th /></tr></thead>
           <tbody>
@@ -40,12 +40,12 @@ export default function Trials() {
               const d = U.trialDaysLeft(s);
               return (
                 <tr key={s.id}>
-                  <td><div className="who"><Avatar photo={s.photo} name={s.name} /><div><b>{s.name}</b>{s.source === 'online' && <> <Chip tone="blue">Daftar online · {s.plan === 'member' ? 'Member' : 'Reguler'}</Chip></>}<small>{s.parent_name} · {s.parent_phone}</small></div></div></td>
+                  <td><div className="who"><Avatar photo={s.photo} name={s.name} /><div><b>{s.name}</b><small>{s.parent_name} · {s.parent_phone}</small>{s.source === 'online' && <Chip tone="blue" className="src">Daftar online · {s.plan === 'member' ? 'Member' : 'Reguler'}</Chip>}</div></div></td>
                   <td><Chip>KU {s.category}</Chip></td>
-                  <td>{U.fmtLong(U.joinedAt(s))}</td>
-                  <td>{U.fmtLong(U.trialEnds(s))}</td>
+                  <td className="nw">{U.fmtLong(U.joinedAt(s))}</td>
+                  <td className="nw">{U.fmtLong(U.trialEnds(s))}</td>
                   <td>{d < 0 ? <Chip tone="red">Trial habis {Math.abs(d)} hari lalu</Chip> : d <= 7 ? <Chip tone="amb">Habis {d === 0 ? 'hari ini' : `${d} hari lagi`}</Chip> : <Chip>Trial aktif · {d} hari lagi</Chip>}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td className="acts-td">
                     <WaBtn href={U.waLink(s.parent_phone, U.waTrial(s))} />{' '}
                     <button className="btn sm" onClick={() => convert(s)}>Lanjut jadi member</button>{' '}
                     <button className="btn red sm" onClick={() => stop(s)}>Tidak lanjut</button>{' '}

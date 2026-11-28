@@ -60,7 +60,7 @@ export default function Submissions() {
         <Link className="btn ghost sp" to="/payments"><i className="bi bi-cash-coin" /> Payment Member</Link>
       </div>
 
-      <div className="card" style={{ padding: '8px 12px', overflowX: 'auto' }}>
+      <div className="card tcard">
         <table>
           <thead><tr><th>Dikirim</th><th>Anak</th><th>Periode</th><th>Jumlah</th><th>Status</th><th>Bukti</th><th /></tr></thead>
           <tbody>
@@ -69,20 +69,20 @@ export default function Submissions() {
               const parent = kids[0];
               return (
                 <tr key={s.id}>
-                  <td>{when(s.created_at)}</td>
+                  <td className="nw">{when(s.created_at)}</td>
                   <td>
                     {kids.map((k) => <div key={k.id}><b>{k.name}</b> <Chip>KU {k.category}</Chip></div>)}
                     {parent && <small style={{ color: 'var(--mut)' }}>Orang tua: {parent.parent_name}</small>}
                     {s.note && <div><small>Catatan: {s.note}</small></div>}
                   </td>
-                  <td>{U.monthLabel(s.period)}</td>
+                  <td className="nw">{U.monthLabel(s.period)}</td>
                   <td><b>{U.rupiah(s.amount)}</b>{kids.length > 1 && <div><small>{kids.length} anak</small></div>}</td>
                   <td>
                     <Chip tone={TONE[s.status]}>{LABEL[s.status]}</Chip>
                     {s.status === 'ditolak' && s.reject_reason && <div><small>{s.reject_reason}</small></div>}
                   </td>
                   <td><FileLink bucket="proofs" path={s.proof} /></td>
-                  <td style={{ whiteSpace: 'nowrap' }}>
+                  <td className="acts-td">
                     {s.status === 'menunggu' && (
                       <>
                         <button className="btn sm" disabled={busyId === s.id} onClick={() => approve(s, kids)}>Setujui</button>{' '}

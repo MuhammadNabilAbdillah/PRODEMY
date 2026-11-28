@@ -93,7 +93,7 @@ export default function Reports() {
               </div>
             ))}
           </div>
-          <div className="card" style={{ marginTop: 16, padding: '8px 12px', overflowX: 'auto' }}>
+          <div className="card tcard" style={{ marginTop: 16 }}>
             <h3 style={{ padding: '12px 8px 0' }}>Belum bayar bulan {U.MONTHS[month - 1]} ({r.unpaid.length})</h3>
             <table>
               <thead><tr><th>Member</th><th>Kategori</th><th>Total bulan belum bayar</th><th /></tr></thead>
