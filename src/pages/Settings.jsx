@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import * as XLSX from 'xlsx';
+import { objectsExcel } from '../lib/exports';
 import { fetchAll, supabase } from '../lib/supabase';
 import { useData } from '../lib/hooks';
 import { useAuth } from '../lib/auth';
@@ -149,12 +149,7 @@ function Backup() {
       if (kind === 'JSON') {
         save(new Blob([JSON.stringify({ dibuat: new Date().toISOString(), ...data }, null, 2)], { type: 'application/json' }), `prodemy-backup-${U.todayStr()}.json`);
       } else {
-        const wb = XLSX.utils.book_new();
-        BACKUP_TABLES.forEach(([t, label]) => {
-          const rows = data[t] || [];
-          XLSX.utils.book_append_sheet(wb, rows.length ? XLSX.utils.json_to_sheet(rows) : XLSX.utils.aoa_to_sheet([['(kosong)']]), label.slice(0, 31));
-        });
-        XLSX.writeFile(wb, `prodemy-backup-${U.todayStr()}.xlsx`);
+        objectsExcel(`prodemy-backup-${U.todayStr()}.xlsx`, 'Backup Data', BACKUP_TABLES.map(([t, label]) => ({ name: label, rows: data[t] || [] })));
       }
       done(kind);
     } catch (x) { toast.error(U.cleanMsg(x)); } finally { setBusy(''); setStep(''); }
