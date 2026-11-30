@@ -7,7 +7,7 @@ import * as U from '../lib/utils';
 
 const TABS = [['menunggu', 'Menunggu verifikasi'], ['disetujui', 'Disetujui'], ['ditolak', 'Ditolak']];
 const TONE = { menunggu: 'amb', disetujui: '', ditolak: 'red' };
-const LABEL = { menunggu: 'Sudah bayar, menunggu verifikasi', disetujui: 'Lunas', ditolak: 'Ditolak' };
+const LABEL = { menunggu: 'Menunggu verifikasi', disetujui: 'Lunas', ditolak: 'Ditolak' };
 const when = (iso) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Makassar', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
 export default function Submissions() {
@@ -50,54 +50,56 @@ export default function Submissions() {
   };
 
   return (
-    <>
-      <div className="bar">
-        {TABS.map(([k, label]) => (
-          <button key={k} type="button" className={`btn sm${tab === k ? '' : ' ghost'}`} onClick={() => setTab(k)}>
-            {label} ({count(k)})
-          </button>
-        ))}
-        <Link className="btn ghost sp" to="/payments"><i className="bi bi-cash-coin" /> Payment Member</Link>
+    <div className="pg">
+      <div className="pg-bar">
+        <div className="seg" role="tablist">
+          {TABS.map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+              {label} <span className="seg-n">{count(k)}</span>
+            </button>
+          ))}
+        </div>
+        <Link className="btn ghost" to="/payments"><i className="bi bi-cash-coin" /> Payment Member</Link>
       </div>
 
-      <div className="card tcard">
-        <table>
-          <thead><tr><th>Dikirim</th><th>Anak</th><th>Periode</th><th>Jumlah</th><th>Status</th><th>Bukti</th><th /></tr></thead>
-          <tbody>
-            {list.map((s) => {
-              const kids = s.student_ids.map((id) => data.byId[id]).filter(Boolean);
-              const parent = kids[0];
-              return (
-                <tr key={s.id}>
-                  <td className="nw">{when(s.created_at)}</td>
-                  <td>
-                    {kids.map((k) => <div key={k.id}><b>{k.name}</b> <Chip>KU {k.category}</Chip></div>)}
-                    {parent && <small style={{ color: 'var(--mut)' }}>Orang tua: {parent.parent_name}</small>}
-                    {s.note && <div><small>Catatan: {s.note}</small></div>}
-                  </td>
-                  <td className="nw">{U.monthLabel(s.period)}</td>
-                  <td><b>{U.rupiah(s.amount)}</b>{kids.length > 1 && <div><small>{kids.length} anak</small></div>}</td>
-                  <td>
-                    <Chip tone={TONE[s.status]}>{LABEL[s.status]}</Chip>
-                    {s.status === 'ditolak' && s.reject_reason && <div><small>{s.reject_reason}</small></div>}
-                  </td>
-                  <td><FileLink bucket="proofs" path={s.proof} /></td>
-                  <td className="acts-td"><div className="row-acts">
+      {list.length ? (
+        <div className="sublist">
+          {list.map((s) => {
+            const kids = s.student_ids.map((id) => data.byId[id]).filter(Boolean);
+            const parent = kids[0];
+            return (
+              <article className={`sub ${s.status}`} key={s.id}>
+                <div className="sub-main">
+                  {kids.map((k) => <div className="sub-kid" key={k.id}><b>{k.name}</b><Chip>KU {k.category}</Chip></div>)}
+                  {parent && <small>Orang tua: {parent.parent_name}</small>}
+                  {s.note && <small>Catatan: {s.note}</small>}
+                </div>
+                <div className="sub-meta">
+                  <div><small>Dikirim</small><b>{when(s.created_at)}</b></div>
+                  <div><small>Periode</small><b>{U.monthLabel(s.period)}</b></div>
+                  <div><small>Jumlah{kids.length > 1 ? ` (${kids.length} anak)` : ''}</small><b className="sub-amt">{U.rupiah(s.amount)}</b></div>
+                </div>
+                <div className="sub-side">
+                  <Chip tone={TONE[s.status]}>{LABEL[s.status]}</Chip>
+                  {s.status === 'ditolak' && s.reject_reason && <small className="sub-why">{s.reject_reason}</small>}
+                  <div className="row-acts">
+                    <FileLink bucket="proofs" path={s.proof} />
                     {s.status === 'menunggu' && (
                       <>
-                        <button className="btn sm" disabled={busyId === s.id} onClick={() => approve(s, kids)}>Setujui</button>{' '}
-                        <button className="btn red sm" disabled={busyId === s.id} onClick={() => reject(s)}>Tolak</button>{' '}
+                        <button className="btn sm" disabled={busyId === s.id} onClick={() => approve(s, kids)}>Setujui</button>
+                        <button className="btn red sm" disabled={busyId === s.id} onClick={() => reject(s)}>Tolak</button>
                       </>
                     )}
                     {parent?.parent_phone && <WaBtn href={U.waLink(parent.parent_phone, `Halo Bapak/Ibu ${parent.parent_name}, salam dari Brother Academy. Terkait bukti pembayaran ${kids.map((k) => k.name).join(', ')} untuk ${U.monthLabel(s.period)}.`)} />}
-                  </div></td>
-                </tr>
-              );
-            })}
-            {!list.length && <tr><td colSpan={7}><Empty>{tab === 'menunggu' ? 'Tidak ada bukti pembayaran yang menunggu verifikasi.' : 'Belum ada data.'}</Empty></td></tr>}
-          </tbody>
-        </table>
-      </div>
-    </>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="card"><Empty>{tab === 'menunggu' ? 'Tidak ada bukti pembayaran yang menunggu verifikasi.' : 'Belum ada data.'}</Empty></div>
+      )}
+    </div>
   );
 }

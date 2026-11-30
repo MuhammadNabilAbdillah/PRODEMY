@@ -8,8 +8,8 @@ import { todayStr } from '../lib/utils';
 const fmtClock = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Makassar', hour: '2-digit', minute: '2-digit', hour12: false });
 const fmtDate = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Makassar', weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
 
-const Item = ({ to, icon, children }) => (
-  <NavLink to={to} className={({ isActive }) => (isActive ? 'on' : '')}><i className={`bi bi-${icon}`} /> {children}</NavLink>
+const Item = ({ to, icon, end, children }) => (
+  <NavLink to={to} end={end} className={({ isActive }) => (isActive ? 'on' : '')}><i className={`bi bi-${icon}`} /> {children}</NavLink>
 );
 
 export default function Layout() {
@@ -71,7 +71,7 @@ export default function Layout() {
             </>
           ) : <div className="grp">Keanggotaan</div>}
           <Item to="/members" icon="award">Data Member</Item>
-          <Item to="/payments" icon="cash-coin">Payment Member</Item>
+          <Item to="/payments" icon="cash-coin" end>Payment Member</Item>
           <Item to="/payments/proofs" icon="receipt">Bukti Bayar{pendingProofs > 0 && <span className="nbadge">{pendingProofs}</span>}</Item>
           {isAdmin && (
             <>
