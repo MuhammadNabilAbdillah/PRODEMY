@@ -37,12 +37,12 @@ export function quote(plan, n) {
   return { per: p.base, total: p.base * n, period: p.period, label: p.label };
 }
 
-/** Kategori otomatis dari tanggal lahir: usia 3-5 = KU 3-6, 6-8 = KU 6-9, 9-12 = KU 9-12. Di luar itu = null */
+/** Kategori otomatis dari usia: 0-5 tahun = KU 0-5, 6-9 tahun = KU 6-9, 10-12 tahun = KU 10-12. Di atas 12 tahun = null */
 export function categoryFor(birth) {
   if (!birth || birth >= U.todayStr()) return null;
   const a = U.age(birth);
-  if (a < 3 || a > 12) return null;
-  return a < 6 ? '3-6' : a < 9 ? '6-9' : '9-12';
+  if (a < 0 || a > 12) return null;
+  return a <= 5 ? '0-5' : a <= 9 ? '6-9' : '10-12';
 }
 
 /** Latihan berikutnya untuk suatu kategori: { date, inDays } (latihan hari ini dianggap lewat setelah pukul 18.00) */

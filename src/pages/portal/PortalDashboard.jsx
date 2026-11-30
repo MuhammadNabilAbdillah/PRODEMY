@@ -75,7 +75,7 @@ function EditProfile({ child, onClose, onSaved }) {
     const er = {};
     if (f.parentName.trim().length < 2) er.parentName = 'Nama orang tua wajib diisi.';
     if (!f.birthDate) er.birthDate = 'Tanggal lahir wajib diisi.';
-    else if (f.birthDate !== child.birth_date && !P.categoryFor(f.birthDate)) er.birthDate = 'Usia anak harus 3 sampai 12 tahun.';
+    else if (f.birthDate !== child.birth_date && !P.categoryFor(f.birthDate)) er.birthDate = 'Usia anak harus 0 sampai 12 tahun.';
     if (f.phone.trim() && f.phone.replace(/\D/g, '').length < 9) er.phone = 'Nomor WhatsApp tidak valid.';
     setErrs(er);
     if (Object.keys(er).length) return;

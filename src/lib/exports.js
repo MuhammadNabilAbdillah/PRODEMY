@@ -246,8 +246,8 @@ export function studentsExcel(students, name) {
 }
 
 export const importTemplate = () => {
-  const head = ['Nama Anak', 'Nama Orang Tua', 'Pekerjaan Orang Tua', 'Tanggal Lahir (YYYY-MM-DD)', 'No WA Orang Tua', 'Kategori (3-6 / 6-9 / 9-12)', 'Status (trial / member)', 'Tanggal Daftar (YYYY-MM-DD)'];
-  const ex = ['Rafi Pratama', 'Budi Pratama', 'Wiraswasta', '2020-03-12', '081255501122', '3-6', 'trial', todayStr()];
+  const head = ['Nama Anak', 'Nama Orang Tua', 'Pekerjaan Orang Tua', 'Tanggal Lahir (YYYY-MM-DD)', 'No WA Orang Tua', 'Kategori (0-5 / 6-9 / 10-12)', 'Status (trial / member)', 'Tanggal Daftar (YYYY-MM-DD)'];
+  const ex = ['Rafi Pratama', 'Budi Pratama', 'Wiraswasta', '2020-03-12', '081255501122', '6-9', 'trial', todayStr()];
   saveXlsx([{
     name: 'Murid', cols: [26, 26, 24, 28, 20, 28, 24, 28],
     rows: [

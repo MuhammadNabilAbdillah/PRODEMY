@@ -74,3 +74,7 @@ Jalankan `supabase/migrations/20260109000000_portal_name_birth_login.sql` di SQL
 - Header keamanan ada di `vercel.json`.
 
 Disarankan di Supabase > Authentication: matikan **Allow new users to sign up** (akun admin dibuat lewat Pengaturan).
+
+## Kategori usia (migrasi 20260110)
+
+KU 0-5 (usia 0-5 tahun), KU 6-9 (6-9 tahun), KU 10-12 (10-12 tahun). Jalankan `supabase/migrations/20260110000000_new_categories.sql` di SQL Editor (sekali saja). File ini juga menghitung ulang kategori murid yang sudah ada dari tanggal lahirnya. Jadwal: KU 0-5 dan KU 6-9 Jumat & Sabtu, KU 10-12 Sabtu & Minggu (ubah di `src/lib/utils.js`).

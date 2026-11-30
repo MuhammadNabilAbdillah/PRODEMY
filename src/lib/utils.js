@@ -1,7 +1,7 @@
 export const SCHEDULE = {
-  '3-6': { days: [5, 6], label: 'Jumat & Sabtu' },
+  '0-5': { days: [5, 6], label: 'Jumat & Sabtu' },
   '6-9': { days: [5, 6], label: 'Jumat & Sabtu' },
-  '9-12': { days: [6, 0], label: 'Sabtu & Minggu' },
+  '10-12': { days: [6, 0], label: 'Sabtu & Minggu' },
 };
 export const CATS = Object.keys(SCHEDULE);
 export const COACH_DAYS = [5, 6, 0];

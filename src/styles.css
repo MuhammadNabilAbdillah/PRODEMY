@@ -1037,3 +1037,21 @@ tbody tr{transition:background .15s}
   td{padding-left:42%!important}
   td:first-child,td.acts-td,td[colspan]{padding-left:0!important}
 }
+
+/* ---- perapihan tampilan HP ---- */
+.pub-main{overflow-x:clip}
+.card{overflow-wrap:anywhere}
+@media(max-width:720px){
+  td .chip{white-space:normal;text-align:left;max-width:100%}
+  .empty{padding:20px 8px}
+  .pub-main>section>h3,.pub-main>.pb-head{margin-bottom:0}
+  .pub-main .card:has(>table){margin-top:-6px}
+}
+@media(max-width:560px){
+  .pub-main{gap:16px}
+  .ph-chips{gap:6px}
+  .ph-chip{font-size:12px}
+  .pi b{font-size:14.5px}
+  .pb-two,.pd-info,.pb-kpis{gap:12px}
+  .card h3{margin-bottom:10px}
+}

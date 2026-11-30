@@ -16,7 +16,7 @@ export default function Attendance({ mode }) {
   const toast = useToast();
   const [sp, setSp] = useSearchParams();
   const t = U.todayStr();
-  const category = !coach && U.CATS.includes(sp.get('category')) ? sp.get('category') : '3-6';
+  const category = !coach && U.CATS.includes(sp.get('category')) ? sp.get('category') : '0-5';
   const year = clamp(+sp.get('year') || +t.slice(0, 4), 2024, 2080);
   const month = clamp(+sp.get('month') || +t.slice(5, 7), 1, 12);
   const days = coach ? U.COACH_DAYS : U.SCHEDULE[category].days;

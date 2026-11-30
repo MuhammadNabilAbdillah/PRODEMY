@@ -43,12 +43,12 @@ export default function StudentImport() {
         const row = {
           name, parent_name: String(r[1]).trim(), parent_job: String(r[2]).trim(), birth_date: toDate(r[3]),
           parent_phone: String(r[4]).trim(),
-          category: String(r[5]).replace(/ku/i, '').trim(), status: String(r[6]).trim().toLowerCase() || 'trial',
+          category: ({ '3-6': '0-5', '9-12': '10-12' })[String(r[5]).replace(/ku/i, '').trim()] || String(r[5]).replace(/ku/i, '').trim(), status: String(r[6]).trim().toLowerCase() || 'trial',
           joined_at: String(r[7]).trim() ? toDate(r[7]) : U.todayStr(),
         };
         const bad = !row.name || !row.parent_name || !row.parent_job || !row.parent_phone ? 'ada kolom wajib yang kosong'
           : !row.birth_date || !row.joined_at ? 'format tanggal salah (pakai 2020-03-12)'
-          : !U.CATS.includes(row.category) ? 'kategori harus 3-6, 6-9, atau 9-12'
+          : !U.CATS.includes(row.category) ? 'kategori harus 0-5, 6-9, atau 10-12'
           : !['trial', 'member'].includes(row.status) ? 'status harus trial atau member'
           : existing.has(key(row.name, row.birth_date)) || seen.has(key(row.name, row.birth_date)) ? 'murid dengan nama dan tanggal lahir yang sama sudah terdaftar' : null;
         if (bad) return errs.push(`Baris ${line} (${name || 'tanpa nama'}): ${bad}.`);
@@ -84,7 +84,7 @@ export default function StudentImport() {
           <p style={{ color: 'var(--mut)', marginBottom: 14 }}>Unduh template, isi data murid mulai baris ke-2, lalu unggah di sebelah.</p>
           <button className="btn dark" onClick={importTemplate}><i className="bi bi-file-earmark-excel" /> Unduh template</button>
           <ul style={{ margin: '14px 0 0 18px', color: 'var(--mut)' }}>
-            <li>Kategori: 3-6, 6-9, atau 9-12</li><li>Status: trial atau member</li><li>Tanggal: format 2020-03-12</li><li>Kolom NIK tidak diperlukan lagi</li>
+            <li>Kategori: 0-5, 6-9, atau 10-12</li><li>Status: trial atau member</li><li>Tanggal: format 2020-03-12</li><li>Kolom NIK tidak diperlukan lagi</li>
           </ul>
         </div>
       </div>

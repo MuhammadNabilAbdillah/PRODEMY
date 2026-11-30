@@ -34,7 +34,7 @@ function ProofForm({ kids, q, period, reload }) {
   const total = q.per * ids.length;
   const toggle = (id) => setIds((a) => (a.includes(id) ? a.filter((x) => x !== id) : [...a, id]));
 
-  if (!members.length) return <div className="alert amb" style={{ marginBottom: 0 }}>Unggah bukti pembayaran dibuka setelah anak menjadi member. Admin akan menghubungi Anda setelah masa trial.</div>;
+  if (!members.length) return <div className="alert amb">Unggah bukti pembayaran dibuka setelah anak menjadi member. Admin akan menghubungi Anda setelah masa trial.</div>;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -123,7 +123,7 @@ export default function PortalPayments() {
         </section>
       </div>
 
-      <section className="card" style={{ marginBottom: 18 }}>
+      <section className="card">
         <h3>Status per anak</h3>
         <table>
           <thead><tr><th>Anak</th><th>Kategori</th><th>Paket</th><th>Status</th></tr></thead>
@@ -134,7 +134,7 @@ export default function PortalPayments() {
       </section>
 
       {submissions.length > 0 && (
-        <section className="card" style={{ marginBottom: 18 }}>
+        <section className="card">
           <h3>Bukti yang sudah dikirim</h3>
           <table>
             <thead><tr><th>Dikirim</th><th>Periode</th><th>Jumlah</th><th>Status</th></tr></thead>

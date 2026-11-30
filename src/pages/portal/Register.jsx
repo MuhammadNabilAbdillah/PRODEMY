@@ -37,7 +37,7 @@ export default function RegisterForm({ onDone }) {
       if (!k.photo) x.photo = 'Foto anak wajib diunggah.';
       if (!k.birth_date) x.birth_date = 'Wajib diisi.';
       else if (k.birth_date >= U.todayStr()) x.birth_date = 'Tanggal lahir harus sebelum hari ini.';
-      else if (!P.categoryFor(k.birth_date)) x.birth_date = 'Usia anak harus 3 sampai 12 tahun.';
+      else if (!P.categoryFor(k.birth_date)) x.birth_date = 'Usia anak harus 0 sampai 12 tahun.';
       if (Object.keys(x).length) er.kids[k.key] = x;
     });
     setErrs(er);
