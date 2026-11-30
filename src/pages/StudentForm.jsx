@@ -42,7 +42,9 @@ export default function StudentForm() {
     try {
       const row = { name: f.name.trim(), parent_name: f.parent_name.trim(), parent_job: f.parent_job.trim(), birth_date: f.birth_date,
         parent_phone: f.parent_phone.trim(), category: f.category, status: f.status, joined_at: f.joined_at };
-      row.member_since = f.status === 'member' ? (old?.member_since || (edit ? U.todayStr() : f.joined_at)) : null;
+      const returning = edit && old?.status === 'berhenti' && f.status !== 'berhenti'; // kembali dari berhenti: hitung dari hari ini
+      row.member_since = f.status === 'member' ? (returning ? U.todayStr() : old?.member_since || (edit ? U.todayStr() : f.joined_at)) : null;
+      if (returning && f.status === 'trial') row.joined_at = U.todayStr();
       row.stopped_at = f.status === 'berhenti' ? (old?.stopped_at || U.todayStr()) : null;
       if (file) {
         const p = await prepPhoto(file);

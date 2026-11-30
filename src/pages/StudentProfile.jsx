@@ -10,13 +10,13 @@ export default function StudentProfile() {
   const { data, loading, error } = useData(async () => {
     const { data: s, error: e } = await supabase.from('students').select('*').eq('id', id).single();
     if (e) throw e;
-    const [att, pays] = await Promise.all([fetchAll('attendances', '*', (q) => q.eq('student_id', id)), fetchAll('payments', '*', (q) => q.eq('student_id', id))]);
-    return { s, att: att.sort((a, b) => (a.date < b.date ? 1 : -1)), pays };
+    const [att, pays, hist] = await Promise.all([fetchAll('attendances', '*', (q) => q.eq('student_id', id)), fetchAll('payments', '*', (q) => q.eq('student_id', id)), fetchAll('membership_history', '*', (q) => q.eq('student_id', id))]);
+    return { s, att: att.sort((a, b) => (a.date < b.date ? 1 : -1)), pays, hist: hist.sort((a, b) => (a.started_at < b.started_at ? -1 : 1)) };
   }, [id]);
   if (loading) return <Loading />;
   if (error) return <ErrorBox error={error} />;
 
-  const { s, att, pays } = data;
+  const { s, att, pays, hist } = data;
   const sum = { hadir: 0, izin: 0, sakit: 0, alpa: 0 };
   att.forEach((a) => sum[a.status]++);
   const rate = U.pct(sum.hadir, att.length);
@@ -41,6 +41,7 @@ export default function StudentProfile() {
         </dl>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 18, justifyContent: 'center' }}>
           <WaBtn href={U.waLink(s.parent_phone, `Halo Bapak/Ibu ${s.parent_name}, salam dari Brother Academy.`)}>Hubungi orang tua</WaBtn>
+          {s.status === 'berhenti' && <Link className="btn sm" to={`/stopped?aktifkan=${s.id}`}><i className="bi bi-arrow-repeat" /> Aktifkan kembali</Link>}
           <Link className="btn ghost sm" to={`/students/${s.id}/edit`}><i className="bi bi-pencil" /> Edit</Link>
           <Link className="btn ghost sm" to="/students">Kembali</Link>
         </div>
@@ -64,6 +65,30 @@ export default function StudentProfile() {
             </>
           ) : <Empty>Belum ada catatan absensi.</Empty>}
         </div>
+
+        {(hist.length > 0 || s.status !== 'berhenti') && (
+          <div className="card">
+            <h3>Riwayat keanggotaan</h3>
+            {hist.map((h) => (
+              <div className="bd" key={h.id}>
+                <div>
+                  <b>{h.kind === 'member' ? 'Member' : 'Trial'}</b>
+                  <small className="sub">{U.fmtShort(h.started_at)} - {U.fmtShort(h.stopped_at)} · {U.monthsBetween(h.started_at, h.stopped_at)} bulan</small>
+                </div>
+                <span className="tag"><Chip tone="red">Berhenti</Chip>{h.returned_at && <> <Chip tone="blue">Kembali {U.fmtShort(h.returned_at)}</Chip></>}</span>
+              </div>
+            ))}
+            {s.status !== 'berhenti' && (
+              <div className="bd">
+                <div>
+                  <b>{s.status === 'member' ? 'Member' : 'Trial'} (sekarang)</b>
+                  <small className="sub">Sejak {U.fmtShort(s.status === 'member' ? (s.member_since || U.joinedAt(s)) : U.joinedAt(s))}</small>
+                </div>
+                <span className="tag"><Chip tone={U.STATUS_CHIP[s.status]}>Aktif</Chip></span>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="card">
           <h3>Riwayat pembayaran</h3>

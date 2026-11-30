@@ -5,9 +5,9 @@ import { Chip, Empty, ErrorBox, Loading, WaBtn, useTitle } from '../components/u
 import { reportPdf } from '../lib/exports';
 import * as U from '../lib/utils';
 
-function build({ students, att, payments }, start) {
+function build({ students, att, payments, hist }, start) {
   const end = U.monthEnd(start);
-  const active = U.activeAt(students, end);
+  const active = U.activeAt(students, end, hist);
   const isMember = (s) => s.member_since && s.member_since <= end;
   const byId = Object.fromEntries(students.map((s) => [s.id, s]));
   const hadir = (rows) => U.pct(rows.filter((a) => a.status === 'hadir').length, rows.length);
@@ -48,10 +48,10 @@ export default function Reports() {
   const go = (k, v) => { const n = new URLSearchParams(sp); n.set(k, v); setSp(n); };
 
   const { data, loading, error } = useData(async () => {
-    const [students, att, payments] = await Promise.all([
-      fetchAll('students'), fetchAll('attendances', 'student_id,date,status', (q) => q.gte('date', start).lte('date', U.monthEnd(start))), fetchAll('payments', 'student_id,period,amount'),
+    const [students, att, payments, hist] = await Promise.all([
+      fetchAll('students'), fetchAll('attendances', 'student_id,date,status', (q) => q.gte('date', start).lte('date', U.monthEnd(start))), fetchAll('payments', 'student_id,period,amount'), fetchAll('membership_history', 'student_id,stopped_at,returned_at'),
     ]);
-    return { students, att, payments };
+    return { students, att, payments, hist };
   }, [start]);
 
   const r = data && build(data, start);

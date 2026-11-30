@@ -22,7 +22,7 @@ export default function Trials() {
     toast(`${s.name} sekarang menjadi member. Iuran ${U.rupiah(U.FEE)}/bulan.`); reload();
   };
   const stop = async (s) => {
-    if (!(await toast.confirm(`Tandai ${s.name} tidak lanjut?`, { title: 'Tidak lanjut', okText: 'Ya, tandai', danger: true }))) return;
+    if (!(await toast.confirm(`Tandai ${s.name} tidak lanjut? Datanya tidak dihapus dan masuk ke Riwayat Berhenti.`, { title: 'Tidak lanjut', okText: 'Ya, tandai', danger: true }))) return;
     const { error: e } = await supabase.from('students').update({ status: 'berhenti', stopped_at: U.todayStr() }).eq('id', s.id);
     if (e) return toast.error(U.cleanMsg(e));
     toast(`${s.name} ditandai tidak lanjut (berhenti).`); reload();

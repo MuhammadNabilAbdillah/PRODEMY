@@ -1098,3 +1098,22 @@ tbody tr{transition:background .15s}
   .sub{grid-template-columns:1fr}
   .sub-meta{order:2;grid-template-columns:1fr 1fr;gap:12px 16px;padding:12px 0;border-bottom:1px dashed var(--line)}
 }
+
+/* ====================== riwayat berhenti & aktifkan kembali ====================== */
+.stp .sub-main{gap:8px}
+.stp .who b{font-size:16px}
+.stp-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.stp-dur{display:block;margin-top:2px}
+.stp-search{flex:1 1 240px;max-width:340px}.stp-search input{width:100%}
+.stp .sub-meta b{display:block}
+.ra-info{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--tint);color:var(--gd);font-weight:500}
+.ra-info i{margin-top:2px}
+.ra-pay{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--soft)}
+.ra-pay p{font-size:13px;margin:0}
+.ra-check{display:flex;gap:10px;align-items:center;margin:0;font-weight:600;cursor:pointer}
+.ra-check input{width:20px;height:20px;min-height:0;accent-color:var(--g)}
+.ra-warn{color:var(--amb-fg);background:var(--amb-bg);padding:10px 12px;border-radius:12px;font-weight:600}
+@media(max-width:720px){
+  .stp .sub-meta{grid-template-columns:1fr 1fr}
+  .stp-search{max-width:none;flex-basis:100%}
+}

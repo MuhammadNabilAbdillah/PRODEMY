@@ -68,6 +68,7 @@ export default function Layout() {
               <Item to="/reports" icon="file-earmark-bar-graph">Laporan Bulanan</Item>
               <div className="grp">Keanggotaan</div>
               <Item to="/trials" icon="hourglass-split">Data Trial</Item>
+              <Item to="/stopped" icon="person-dash">Riwayat Berhenti</Item>
             </>
           ) : <div className="grp">Keanggotaan</div>}
           <Item to="/members" icon="award">Data Member</Item>

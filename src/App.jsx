@@ -12,6 +12,7 @@ import StudentForm from './pages/StudentForm';
 import StudentProfile from './pages/StudentProfile';
 import StudentImport from './pages/StudentImport';
 import Trials from './pages/Trials';
+import Stopped from './pages/Stopped';
 import Members from './pages/Members';
 import Attendance from './pages/Attendance';
 import Payments from './pages/Payments';
@@ -95,6 +96,7 @@ export default function App() {
               <Route path="/students/:id" element={A(<StudentProfile />)} />
               <Route path="/students/:id/edit" element={A(<StudentForm />)} />
               <Route path="/trials" element={A(<Trials />)} />
+              <Route path="/stopped" element={A(<Stopped />)} />
               <Route path="/attendance" element={A(<Attendance mode="students" />)} />
               <Route path="/coach-attendance" element={A(<Attendance mode="coaches" />)} />
               <Route path="/reports" element={A(<Reports />)} />

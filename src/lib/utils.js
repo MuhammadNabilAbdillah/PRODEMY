@@ -60,7 +60,13 @@ export const joinedAt = (s) => s.joined_at || s.created_at.slice(0, 10);
 export const trialEnds = (s) => addMonths(joinedAt(s), 1);
 export const trialDaysLeft = (s) => diffDays(todayStr(), trialEnds(s));
 export const stoppedAt = (s) => (s.status === 'berhenti' ? (s.stopped_at || s.created_at.slice(0, 10)) : null);
-export const activeAt = (students, end) => students.filter((s) => joinedAt(s) <= end && (!stoppedAt(s) || stoppedAt(s) > end));
+/** Jumlah bulan di antara dua tanggal (minimal 1) */
+export const monthsBetween = (a, b) => Math.max(1, Math.round(diffDays(a, b) / 30.4));
+/** Murid aktif pada tanggal `end`. hist = riwayat berhenti (membership_history) agar bulan saat berhenti tidak dihitung aktif */
+export const activeAt = (students, end, hist = []) => {
+  const away = new Set(hist.filter((h) => h.stopped_at <= end && (!h.returned_at || h.returned_at > end)).map((h) => h.student_id));
+  return students.filter((s) => joinedAt(s) <= end && (!stoppedAt(s) || stoppedAt(s) > end) && !away.has(s.id));
+};
 export const rupiah = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 export const compactRp = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + ' jt' : n >= 1000 ? Math.round(n / 1000) + ' rb' : String(n));
 export const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
@@ -75,6 +81,7 @@ export const waIuran = (s, label, total = FEE) => `Halo Bapak/Ibu ${s.parent_nam
 export const waTrial = (s) => `Halo Bapak/Ibu ${s.parent_name}, salam dari Brother Academy. Masa trial gratis ${s.name} ${trialDaysLeft(s) < 0 ? 'sudah berakhir' : 'akan berakhir'} pada ${fmtLong(trialEnds(s))}. Apakah ingin lanjut menjadi member (${rupiah(FEE)}/bulan)? Mohon konfirmasinya. Terima kasih.`;
 export const waBirthday = (s) => `Selamat ulang tahun ${s.name}! Semoga sehat, makin semangat berlatih, dan sukses selalu. Salam dari seluruh keluarga Brother Academy.`;
 export const waCoachBirthday = (c) => `Selamat ulang tahun, ${c.name}! Terima kasih sudah melatih dan mendampingi anak-anak di Brother Academy. Semoga sehat, bahagia, dan sukses selalu.`;
+export const waComeback = (s) => `Halo Bapak/Ibu ${s.parent_name}, salam dari Brother Academy. Kami rindu melihat ${s.name} berlatih lagi. Apakah ${s.name} ingin bergabung kembali sebagai member? Bila ya, silakan kabari kami.`;
 export const waAbsen = (s) => `Halo Bapak/Ibu ${s.parent_name}, salam dari Brother Academy. Kami melihat ${s.name} tidak hadir pada 3 latihan terakhir. Apakah ada kendala? Kami tunggu ${s.name} di latihan berikutnya ya. Terima kasih.`;
 
 export const cleanMsg = (e) => {

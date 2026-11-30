@@ -78,3 +78,12 @@ Disarankan di Supabase > Authentication: matikan **Allow new users to sign up** 
 ## Kategori usia (migrasi 20260110)
 
 KU 0-5 (usia 0-5 tahun), KU 6-9 (6-9 tahun), KU 10-12 (10-12 tahun). Jalankan `supabase/migrations/20260110000000_new_categories.sql` di SQL Editor (sekali saja). File ini juga menghitung ulang kategori murid yang sudah ada dari tanggal lahirnya. Jadwal: KU 0-5 dan KU 6-9 Jumat & Sabtu, KU 10-12 Sabtu & Minggu (ubah di `src/lib/utils.js`).
+
+## Riwayat berhenti & aktifkan kembali (migrasi 20260111)
+
+Jalankan `supabase/migrations/20260111000000_membership_history.sql` di SQL Editor (sekali saja, setelah 20260110).
+
+- Murid yang berhenti **tidak dihapus**. Setiap kali status menjadi "berhenti" (dari Data Trial: Tidak lanjut, dari Data Member: tombol Berhenti, atau lewat Edit), tercatat otomatis di riwayat keanggotaan. Murid yang sudah berhenti sebelumnya ikut diisi.
+- Menu **Riwayat Berhenti** (admin) menampilkan semua murid berhenti: pernah member atau hanya trial, masa member terakhir, sudah berhenti berapa lama, tombol WhatsApp ajakan kembali, dan **Aktifkan kembali**.
+- **Aktifkan kembali**: langsung menjadi **member** (tidak trial lagi). Bulan saat berhenti **tidak ditagih**; tagihan dihitung mulai bulan masuk kembali, dan iuran bulan itu dicatat pada hari masuk (bisa dibiarkan belum dibayar bila perlu). Murid yang belum pernah member bisa dikembalikan sebagai trial.
+- Profil murid menampilkan **Riwayat keanggotaan** (kapan member, kapan berhenti, kapan kembali).
